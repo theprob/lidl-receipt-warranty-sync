@@ -1,0 +1,42 @@
+{
+  "name": "lidl-receipt-warranty-sync",
+  "version": "1.0.0",
+  "description": "Automated sync of Lidl Plus non-food purchases to Notion with warranty tracking, thermal receipt PDF generation, and Trigger.dev scheduling",
+  "type": "module",
+  "scripts": {
+    "dev": "npx trigger.dev@latest dev",
+    "deploy": "npx trigger.dev@latest deploy",
+    "build": "tsc",
+    "auth": "tsx src/scripts/auth.ts",
+    "sync": "tsx --env-file=.env src/scripts/run-sync.ts",
+    "backfill": "tsx --env-file=.env src/scripts/backfill.ts",
+    "clean": "tsx --env-file=.env src/scripts/clean-duplicates.ts",
+    "reset": "tsx --env-file=.env src/scripts/reset-and-sync.ts"
+  },
+  "keywords": [
+    "trigger.dev",
+    "lidl-plus",
+    "notion",
+    "warranty-tracker",
+    "receipt-scanner",
+    "pdf-generator",
+    "automation",
+    "parkside"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@notionhq/client": "^2.2.15",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@trigger.dev/sdk": "4.5.12",
+    "pdf-lib": "^1.17.1",
+    "puppeteer": "^25.8.0"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "4.5.12",
+    "@types/node": "^26.2.0",
+    "trigger.dev": "^4.5.12",
+    "tsx": "^4.23.12",
+    "typescript": "^5.9.3"
+  }
+}

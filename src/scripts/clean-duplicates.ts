@@ -1,0 +1,85 @@
+import { Client } from "@notionhq/client";
+
+interface NotionPageRecord {
+  id: string;
+  properties: Record<string, {
+    rich_text?: Array<{ plain_text?: string }>;
+    title?: Array<{ plain_text?: string }>;
+  }>;
+}
+
+async function cleanDuplicates() {
+  const apiKey = process.env.NOTION_API_KEY;
+  const databaseId = process.env.NOTION_DATABASE_ID;
+
+  if (!apiKey || !databaseId) {
+    console.error("Missing Notion credentials in .env! (NOTION_API_KEY, NOTION_DATABASE_ID)");
+    return;
+  }
+
+  const notion = new Client({ auth: apiKey });
+  console.log("Scanning Notion database for duplicate rows...");
+
+  const queryClient = notion.databases as unknown as {
+    query: (params: unknown) => Promise<{ results: NotionPageRecord[] }>;
+  };
+
+  const res = await queryClient.query({
+    database_id: databaseId,
+  });
+
+  const pages = res.results;
+  console.log(`Total rows found: ${pages.length}`);
+
+  const groups = new Map<string, NotionPageRecord[]>();
+
+  for (const page of pages) {
+    const ticketId =
+      page.properties["Nyugta azonosító"]?.rich_text?.[0]?.plain_text || "";
+    const rawIan =
+      page.properties["Cikkszám / IAN"]?.rich_text?.[0]?.plain_text || "";
+    const cleanIan = rawIan.replace(/^0+/, "");
+
+    const key = ticketId && cleanIan ? `${ticketId}_${cleanIan}` : `unidentified_${page.id}`;
+
+    const existingGroup = groups.get(key);
+    if (!existingGroup) {
+      groups.set(key, [page]);
+    } else {
+      existingGroup.push(page);
+    }
+  }
+
+  let totalDuplicatesArchived = 0;
+
+  for (const [key, pageList] of groups.entries()) {
+    if (pageList.length > 1) {
+      console.log(`\nDuplicate group detected for key '${key}' (${pageList.length} rows):`);
+
+      // Keep the first (or most complete) page, archive the rest
+      const [primary, ...duplicates] = pageList;
+      const primaryTitle = primary.properties["Termék neve"]?.title?.[0]?.plain_text;
+      console.log(`  Keeping primary row: ${primary.id} (${primaryTitle})`);
+
+      for (const dup of duplicates) {
+        const dupTitle = dup.properties["Termék neve"]?.title?.[0]?.plain_text;
+        console.log(`  Archiving redundant duplicate: ${dup.id} (${dupTitle})...`);
+        try {
+          await notion.pages.update({
+            page_id: dup.id,
+            archived: true,
+          });
+          totalDuplicatesArchived++;
+          console.log(`  ✅ Archived ${dup.id}`);
+        } catch (e: unknown) {
+          const message = e instanceof Error ? e.message : String(e);
+          console.error(`  ❌ Failed to archive ${dup.id}:`, message);
+        }
+      }
+    }
+  }
+
+  console.log(`\n🎉 Duplicate cleanup finished! Total redundant rows archived: ${totalDuplicatesArchived}`);
+}
+
+cleanDuplicates();
