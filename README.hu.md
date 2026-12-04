@@ -106,22 +106,22 @@ npm install
 
 ---
 
-### 2. Lépés: Lidl Plus Hitelesítés (Egyszeri bejelentkezés)
+### 2. Lépés: Lidl Plus Hitelesítés (Zero-Touch Egyszeri Bejelentkezés)
 
 A lekérdező a hivatalos Lidl Plus OAuth 2.0 PKCE hitelesítési folyamatot használja, amely egy le nem járó `LIDL_REFRESH_TOKEN`-t biztosít.
 
-1. Indítsd el az interaktív bejelentkező parancsot:
+1. Indítsd el az automatikus bejelentkező parancsot:
    ```bash
    npm run auth
    ```
-2. A parancs generál egy biztonságos PKCE kulcspárt, és kiír egy böngészős bejelentkezési linket.
-3. Nyiss meg egy **InPrivate / Incognito** böngészőablakot (vagy nyisd meg az `F12` fejlesztői eszközt → **Network** fül → pipáld be a **Preserve log** opciót).
-4. Másold be a terminálban kapott linket a böngészőbe, és jelentkezz be a Lidl Plus fiókodba.
-5. A sikeres belépést követően a böngésző megpróbál átirányítani a `com.lidlplus.app://callback?code=...` címre:
-   - Másold ki a böngésző címsorából a teljes átirányítási URL-t, **VAGY**
-   - Az F12 Network fülön az utolsó `authorize` kérés `Location` fejlécéből másold ki a `code=` értéket.
-6. Illeszd be a kimásolt szöveget a terminálba.
-7. A parancs beváltja az engedélyezési kódot, és a kapott `LIDL_REFRESH_TOKEN`-t automatikusan elmenti a `.env` fájlba.
+2. **Automatikus böngészős bejelentkezés (Zero-Touch)**:
+   - Automatikusan megnyílik egy tiszta Microsoft Edge vagy Google Chrome ablak a hivatalos Lidl Plus belépési oldallal.
+   - Jelentkezz be a Lidl fiókodba (jelszóval vagy Google belépéssel).
+   - A sikeres belépést követően a script **automatikusan elkapja a visszairányítási kódot**, beváltja azt a refresh tokenre, elmenti a `.env` fájlba, és magától bezárja a böngészőablakot.
+   - **Nem szükséges sem az F12 DevTools használata, sem URL-ek manuális másolgatása!**
+3. *(Opcionális) Manuális mód terminálban*:
+   - Fej nélküli Linux szervereken vagy ha manuálisan szeretnél belépni: `npm run auth -- --manual`.
+   - A terminál kiírja a belépési linket, és bekéri a visszairányítási URL-t.
 
 > 💡 **Többországos támogatás:** Alapértelmezetten Magyarország (`HU` / `hu-HU`) van beállítva. Ha más európai országban (pl. DE, AT, PL, SK, RO) használod a Lidl Plus-t, az `auth` futtatása előtt állítsd be a `.env` fájlban a kívánt országkódot (`LIDL_COUNTRY="DE"` és `LIDL_LANGUAGE="de-DE"`).
 

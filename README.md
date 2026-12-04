@@ -106,22 +106,22 @@ npm install
 
 ---
 
-### Step 2: Lidl Plus Authentication (One-Time Enrollment)
+### Step 2: Lidl Plus Authentication (Zero-Touch Enrollment)
 
-The scraper utilizes official Lidl Plus OAuth 2.0 with PKCE authorization to retrieve an evergreen `LIDL_REFRESH_TOKEN`.
+The authentication process utilizes the official Lidl Plus OAuth 2.0 PKCE flow to generate an evergreen `LIDL_REFRESH_TOKEN`.
 
-1. Run the interactive authentication helper:
+1. Run the zero-touch authentication helper:
    ```bash
    npm run auth
    ```
-2. The CLI will generate a secure PKCE challenge and display a browser login URL.
-3. Open an **Incognito / InPrivate** browser window (or open DevTools `F12` → **Network** tab with **Preserve log** checked).
-4. Paste the generated URL into your browser and log in to your Lidl Plus account.
-5. Upon successful login, the browser will attempt to redirect to `com.lidlplus.app://callback?code=...`:
-   - Copy the entire redirect URL from the address bar, **OR**
-   - Copy the `code=` value from the `Location` response header of the `authorize` request in the DevTools Network tab.
-6. Paste the redirect URL or code back into the terminal.
-7. The script automatically exchanges the authorization code for tokens and saves your `LIDL_REFRESH_TOKEN` to `.env`.
+2. **Zero-Touch Automated Browser**:
+   - A clean Microsoft Edge or Google Chrome window opens automatically to the official Lidl Plus login page.
+   - Simply sign in using your Lidl account (passwords, Google sign-in, etc. work seamlessly).
+   - Upon successful login, the script automatically intercepts the OAuth callback redirect, extracts the authorization code, retrieves your refresh token, and saves it to `.env`.
+   - The browser window closes automatically upon completion—**no DevTools, F12, or manual URL copying required!**
+3. *(Optional) Headless / Manual Mode*:
+   - If running on a headless Linux server without a GUI, run `npm run auth -- --manual`.
+   - The CLI will print the URL for manual browser login and prompt you to paste the redirect URL.
 
 > 💡 **Multi-country support:** By default, authentication connects to `HU` (`hu-HU`). If you use Lidl Plus in another European country, set `LIDL_COUNTRY="DE"` and `LIDL_LANGUAGE="de-DE"` in `.env` before running `npm run auth`.
 

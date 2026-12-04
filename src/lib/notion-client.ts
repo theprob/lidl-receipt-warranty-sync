@@ -4,6 +4,7 @@ import {
   calculateWarranty,
   enhanceProductName,
   formatStoreName,
+  getProductEmoji,
   getProductLinks,
 } from "./product-helper.js";
 
@@ -265,6 +266,7 @@ export class NotionSyncClient {
         );
         await this.notion.databases.update({
           database_id: this.databaseId,
+          icon: { type: "emoji", emoji: "🛡️" },
           properties: propertiesToUpdate as unknown as Parameters<typeof this.notion.databases.update>[0]["properties"],
         });
       }
@@ -455,11 +457,12 @@ export class NotionSyncClient {
     }
 
     // Keep page body completely clean (no children blocks)
+    const pageEmoji = getProductEmoji(enhancedName, item.isReturn);
     const pageParams = {
       parent: { database_id: this.databaseId },
+      icon: { type: "emoji", emoji: pageEmoji } as Parameters<typeof this.notion.pages.create>[0]["icon"],
       properties: properties as unknown as Parameters<typeof this.notion.pages.create>[0]["properties"],
     };
-
     const res = await this.notion.pages.create(pageParams);
     return res.id;
   }
@@ -550,9 +553,10 @@ export class NotionSyncClient {
         files: [pdfFileObj],
       };
     }
-
+    const pageEmoji = getProductEmoji(enhancedName, item.isReturn);
     await this.notion.pages.update({
       page_id: pageId,
+      icon: { type: "emoji", emoji: pageEmoji } as Parameters<typeof this.notion.pages.update>[0]["icon"],
       properties: properties as unknown as Parameters<typeof this.notion.pages.update>[0]["properties"],
       cover: null,
     });

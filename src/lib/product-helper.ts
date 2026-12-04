@@ -429,3 +429,45 @@ export function getProductLinks(ian: string | null) {
     googleSearchUrl: `https://www.google.com/search?q=lidl+${encodeURIComponent(cleanIan)}`,
   };
 }
+/**
+ * Selects an appropriate emoji icon for a product to enhance visual appearance in Notion
+ */
+export function getProductEmoji(productName: string, isReturn?: boolean): string {
+  if (isReturn) return "🔄";
+  const upper = productName.toUpperCase();
+
+  if (upper.includes("PERFORMANCE") || upper.includes("AKKUS") || upper.includes("FÚRÓ") || upper.includes("CSISZOLÓ")) {
+    return "⚡";
+  }
+  if (upper.includes("FŰRÉSZ") || upper.includes("VÉSŐ") || upper.includes("KÉS")) {
+    return "🪚";
+  }
+  if (upper.includes("MOSÓ") || upper.includes("PORSZÍVÓ") || upper.includes("SZERSZÁM")) {
+    return "🔧";
+  }
+  if (upper.includes("LED") || upper.includes("LÁMPA") || upper.includes("REFLEKTOR") || upper.includes("VILÁGÍTÁS")) {
+    return "💡";
+  }
+  if (upper.includes("KERTI") || upper.includes("TÖMLŐ") || upper.includes("LOCSOLÓ") || upper.includes("FŰKASZA")) {
+    return "🌱";
+  }
+  if (upper.includes("KONYHA") || upper.includes("ÜVEG") || upper.includes("EDÉNY") || upper.includes("GRILL") || upper.includes("VÁKUUM")) {
+    return "☕";
+  }
+  if (upper.includes("AUTÓ") || upper.includes("LAKK") || upper.includes("HEVEDER") || upper.includes("WD-40")) {
+    return "🚗";
+  }
+  if (upper.includes("SISAK") || upper.includes("KERÉKPÁR") || upper.includes("SPORT") || upper.includes("PADEL")) {
+    return "🚴";
+  }
+  if (upper.includes("KUTYA") || upper.includes("KISÁLLAT") || upper.includes("ZOOFARI")) {
+    return "🐾";
+  }
+  if (upper.includes("RUHA") || upper.includes("PÓLÓ") || upper.includes("NADRÁG") || upper.includes("ÁGYNEMŰ") || upper.includes("PAPUCS")) {
+    return "👕";
+  }
+  if (upper.includes("ELEM") || upper.includes("AKKU") || upper.includes("TRONIC")) {
+    return "🔋";
+  }
+  return "🛠️";
+}
