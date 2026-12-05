@@ -1,0 +1,34 @@
+name: Dependabot Dev-Alert Triage
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  security-events: write
+
+jobs:
+  dismiss-dev-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-dismiss development-only Dependabot alerts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          numbers=$(gh api --paginate "repos/${REPO}/dependabot/alerts?state=open&per_page=100" \
+            --jq '.[] | select(.dependency.scope == "development") | .number')
+
+          if [ -z "$numbers" ]; then
+            echo "No open development-only Dependabot alerts found."
+            exit 0
+          fi
+
+          for num in $numbers; do
+            echo "Dismissing development-only alert #$num..."
+            gh api -X PATCH "repos/${REPO}/dependabot/alerts/${num}" \
+              -f state="dismissed" \
+              -f dismissed_reason="tolerable_risk" \
+              -f dismissed_comment="Auto-dismissed development-only dependency alert (not included in production runtime)." > /dev/null
+          done
