@@ -344,7 +344,7 @@ export function extractReceiptTextLines(rawHtml: string): string[] {
 
   if (spanMatches.length > 0) {
     for (const m of spanMatches) {
-      const text = decodeHtml(m[1]).replace(/<[^>]+>/g, "").replace(/\r/g, "");
+      const text = decodeHtml(m[1]).replace(/[<>]/g, "").replace(/\r/g, "");
       for (const sl of text.split("\n")) {
         if (sl.trim().length > 0 || sl === "") lines.push(sl);
       }
@@ -353,7 +353,7 @@ export function extractReceiptTextLines(rawHtml: string): string[] {
     const preMatch = rawHtml.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
     const textContent = preMatch ? preMatch[1] : rawHtml;
     for (const rl of textContent.split("\n")) {
-      lines.push(decodeHtml(rl).replace(/<[^>]+>/g, "").replace(/\r/g, ""));
+      lines.push(decodeHtml(rl).replace(/[<>]/g, "").replace(/\r/g, ""));
     }
   }
   return lines;
