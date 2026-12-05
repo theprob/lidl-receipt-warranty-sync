@@ -139,7 +139,7 @@ The first sync run verifies the schema; you do **not** need to create any column
 ### Step 1: Clone Repository & Install Dependencies
 
 ```bash
-git clone https://github.com/your-username/lidl-receipt-warranty-sync.git
+git clone https://github.com/theprob/lidl-receipt-warranty-sync.git
 cd lidl-receipt-warranty-sync
 npm install
 ```
@@ -163,7 +163,7 @@ The authentication process utilizes the official Lidl Plus OAuth 2.0 PKCE flow t
    - If running on a headless Linux server without a GUI, run `npm run auth -- --manual`.
    - The CLI will print the URL for manual browser login and prompt you to paste the redirect URL.
 
-> 💡 **Multi-country support:** By default, authentication connects to `HU` (`hu-HU`). If you use Lidl Plus in another European country, set `LIDL_COUNTRY="DE"` and `LIDL_LANGUAGE="de-DE"` in `.env` before running `npm run auth`.
+> 💡 **Multi-country support:** By default, authentication connects to `HU` (`hu-HU`). **Note:** This project has only been tested with Hungarian Lidl Plus (`lidl.hu`). While other European countries may work by setting `LIDL_COUNTRY` and `LIDL_LANGUAGE` in `.env` before running `npm run auth`, code modifications (e.g., `baseUrl` in `src/lib/lidl-client.ts` and receipt/product parsing) may be required.
 
 ---
 

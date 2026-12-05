@@ -139,7 +139,7 @@ Az első szinkron ellenőrzi a sémát; oszlopot, formulát vagy nézetet **nem*
 ### 1. Lépés: Repository letöltése és függőségek telepítése
 
 ```bash
-git clone https://github.com/your-username/lidl-receipt-warranty-sync.git
+git clone https://github.com/theprob/lidl-receipt-warranty-sync.git
 cd lidl-receipt-warranty-sync
 npm install
 ```
@@ -163,7 +163,7 @@ A lekérdező a hivatalos Lidl Plus OAuth 2.0 PKCE hitelesítési folyamatot has
    - Fej nélküli Linux szervereken vagy ha manuálisan szeretnél belépni: `npm run auth -- --manual`.
    - A terminál kiírja a belépési linket, és bekéri a visszairányítási URL-t.
 
-> 💡 **Többországos támogatás:** Alapértelmezetten Magyarország (`HU` / `hu-HU`) van beállítva. Ha más európai országban (pl. DE, AT, PL, SK, RO) használod a Lidl Plus-t, az `auth` futtatása előtt állítsd be a `.env` fájlban a kívánt országkódot (`LIDL_COUNTRY="DE"` és `LIDL_LANGUAGE="de-DE"`).
+> 💡 **Többországos támogatás:** Alapértelmezetten Magyarország (`HU` / `hu-HU`) van beállítva. **Fontos:** A projekt eddig kizárólag a magyar Lidl Plus-szal (`lidl.hu`) volt tesztelve. Más európai országokkal is működhet a `LIDL_COUNTRY` és `LIDL_LANGUAGE` értékek `.env`-beli beállításával az `auth` előtt, de potenciálisan módosítani kell hozzá a kódot (pl. a `baseUrl`-t a `src/lib/lidl-client.ts`-ben és a nyugta-/terméknév-feldolgozást).
 
 ---
 
