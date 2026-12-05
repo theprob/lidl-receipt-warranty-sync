@@ -246,9 +246,9 @@ NOTION_SCHEMA_LANG="hu"
 ### 5. Lépés: Trigger.dev Beállítás és Élesítés
 
 1. **Trigger.dev fiók és projekt létrehozása**:
-   - Regisztrálj a [cloud.trigger.dev](https://cloud.trigger.dev) oldalon (vagy használj saját szervert).
+   - Regisztrálj a [cloud.trigger.dev](https://cloud.trigger.dev) oldalon.
    - Hozz létre egy új projektet (pl. `lidl-receipt-sync`).
-   - A **Project Settings** → **API Keys** menüpontban másold ki a `TRIGGER_SECRET_KEY` értéket és a projekt azonosítót (`proj_...`) a `.env` fájlba (ez csak akkor kell, ha lokálisan futtatsz `npm run dev`-et vagy `npm run deploy`-t).
+   - Jegyezd fel a projekt azonosítódat (`proj_...`) a **Project Settings** → **General** / **API Keys** oldalról. *(A `TRIGGER_SECRET_KEY`-t csak akkor kell a helyi `.env` fájlba bemásolnod, ha a saját gépedről szeretnél `npm run dev`-et vagy `npm run deploy`-t futtatni — felhős GitHub Integration buildhez nem szükséges.)*
 2. *(Opcionális)* **Helyi tesztelés fejlesztői módban**:
    - Csak akkor szükséges, ha élesítés előtt a saját gépedről szeretnél tesztfuttatást indítani:
    ```bash

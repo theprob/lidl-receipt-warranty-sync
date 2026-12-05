@@ -246,9 +246,9 @@ NOTION_SCHEMA_LANG="hu"
 ### Step 5: Trigger.dev Setup & Deployment
 
 1. **Create a Trigger.dev Account & Project**:
-   - Sign up at [cloud.trigger.dev](https://cloud.trigger.dev) (or use self-hosted Trigger.dev).
+   - Sign up at [cloud.trigger.dev](https://cloud.trigger.dev).
    - Create a new project named `lidl-receipt-sync`.
-   - In **Project Settings** → **API Keys**, copy your `TRIGGER_SECRET_KEY` and project ref (`proj_...`) into `.env` (only needed if you run `npm run dev` or `npm run deploy` locally).
+   - Note your project ref (`proj_...`) from **Project Settings** → **General** / **API Keys**. *(You only need to copy `TRIGGER_SECRET_KEY` into your local `.env` if you plan to run `npm run dev` or `npm run deploy` from your machine — it is not required for cloud GitHub Integration builds.)*
 2. *(Optional)* **Test Locally with Trigger.dev Dev Mode**:
    - Only needed if you want to test runs from your local machine before deploying:
    ```bash
