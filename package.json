@@ -38,5 +38,8 @@
     "trigger.dev": "^4.5.12",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
