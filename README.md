@@ -14,9 +14,9 @@
 ## 📸 Visual Overview
 
 ### 1. Notion Warranty & Receipts Database
-Every non-food item is captured as a clean, structured database row featuring dynamic real-time status badges, warranty date ranges, and direct PDF receipts:
+Every non-food item is captured as a clean, structured database row featuring dynamic real-time status badges, brand tags, a single purchase date, and direct PDF receipts:
 
-<img src="assets/notion-database-preview.png" alt="Notion Database Preview" width="100%" />
+<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Notion Database Preview — Minden termék view" width="100%" />
 
 ### 2. Authentic 1:1 Thermal POS PDF Receipts
 A headless Chromium engine generates thermal 80 mm POS receipts matching authentic store register prints, complete with Code 128 barcodes and return receipts:
@@ -74,6 +74,28 @@ The integration operates strictly column-based (leaving page bodies clean):
 | **Visszáru** | `Checkbox` | Automatically checked if item was returned/refunded |
 | **Garanciális ügyintézés** | `Select` | Manual lifecycle tag (Replacement, Refunded, Sold, Scrapped) |
 
+### Notion Views
+
+**Minden termék (Table)** — default tab with every record (329 rows), sorted by purchase date (newest first). The colored `Márka` column identifies the private label; the quick filter chip filters by brand.
+
+<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Minden termék table view" width="100%" />
+
+**Aktív garanciák** — filtered view (`Státusz` contains `Aktív`), showing only items whose warranty is still valid; expired units and returns are excluded.
+
+<img src="assets/notion-views/notion-aktiv_garanciak.jpeg" alt="Aktív garanciák view" width="100%" />
+
+**Naptár nézet** — purchases placed on a calendar by `Vásárlás dátuma`, useful for spotting which month a warranty item was bought in.
+
+<img src="assets/notion-views/notion-naptar.jpeg" alt="Calendar view" width="100%" />
+
+**Visszáruk** — filtered to rows where `Visszáru` is checked, i.e. returned or refunded items.
+
+<img src="assets/notion-views/notion-visszaruk.jpeg" alt="Visszáruk view" width="100%" />
+
+**Részletek (page)** — a single record's properties (`Nyugta sor` is the hidden dedupe key). The receipt number and the PDF filename are fully redacted in this screenshot for privacy.
+
+<img src="assets/notion-views/notion-reszletek.jpeg" alt="Record details" width="100%" />
+
 ### Real-Time Formula 2.0 Expression
 The `Státusz` column is automatically configured with this Notion Formula:
 ```javascript
@@ -97,6 +119,19 @@ if(
 ## 🚀 Setup & Enrollment Guide
 
 Follow these three steps to enroll your Lidl Plus account, Notion database, and Trigger.dev scheduler.
+
+### Step 0 (recommended): Duplicate the public Notion template
+
+Start from the ready-made, empty template — columns, select options, the Formula 2.0 status and all four views are already configured:
+
+**[Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80)**
+
+1. Open the link and click the **Duplicate** icon in the top-right (Notion asks you to log in first, then copies the page into your workspace).
+2. Create a Notion **internal integration** (notion.so/profile/integrations), copy its token, and enable Read/Insert/Update content.
+3. On the duplicated database: `...` → **Connections** → add your integration.
+4. Copy the 32-character database ID from the database URL and set it as `NOTION_DATABASE_ID` in `.env`, with the token as `NOTION_API_KEY`.
+
+The first sync run verifies the schema; you do **not** need to create any columns, formulas or views by hand. If you skip the template, the code provisions the schema itself, but the view tabs must be created manually.
 
 ### Step 1: Clone Repository & Install Dependencies
 
@@ -136,10 +171,10 @@ The authentication process utilizes the official Lidl Plus OAuth 2.0 PKCE flow t
    - Click **+ New integration**.
    - Name it `Lidl Warranty Sync`, select your workspace, and ensure **Read content**, **Update content**, and **Insert content** permissions are granted.
    - Copy the generated **Internal Integration Secret** (`ntn_...` or `secret_...`).
-2. **Create or Open a Notion Database**:
-   - Create a new empty full-page database in your workspace (or duplicate an existing one).
-   - Name it `Lidl Non-Food Garanciák & Nyugták`.
-   - *Note:* You don't need to manually configure the columns! The client automatically provisions all columns, select options, and Formula 2.0 formulas during the first sync run.
+2. **Duplicate the Template (recommended) or Create a Database**:
+   - **Recommended:** duplicate the public [Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80) as described in Step 0 — it already contains all columns, select options, the Formula 2.0 status and the four views.
+   - If you prefer a blank database instead: create a new empty full-page database in your workspace and name it `Lidl Non-Food Garanciák & Nyugták`.
+   - *Note:* Columns, select options and the Formula 2.0 status are provisioned automatically on the first sync run. The four view tabs are only included when you start from the template.
 3. **Share the Database with your Integration**:
    - Open your Notion database in the browser or app.
    - Click the `...` menu in the top right corner.

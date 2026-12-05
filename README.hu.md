@@ -14,9 +14,9 @@
 ## 📸 Vizuális Bemutató
 
 ### 1. Notion Garancia & Nyugtanyilvántartó Adatbázis
-Minden nem-élelmiszer tartós fogyasztási cikk tiszta, strukturált adatbázis-sorként kerül mentésre valós idejű dinamikus státuszjelvényekkel, garanciális időintervallumokkal és közvetlenül csatolt elektronikus nyugtamásolattal:
+Minden nem-élelmiszer tartós fogyasztási cikk tiszta, strukturált adatbázis-sorként kerül mentésre valós idejű dinamikus státuszjelvényekkel, márkacímkékkel, egyetlen vásárlási dátummal és közvetlenül csatolt elektronikus nyugtamásolattal:
 
-<img src="assets/notion-database-preview.png" alt="Notion Adatbázis Előnézet" width="100%" />
+<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Notion Adatbázis Előnézet — Minden termék nézet" width="100%" />
 
 ### 2. Eredeti 1:1 Hőpapír POS PDF Nyugták
 A beépített láthatatlan Chromium böngészőmotor a nyers bizonylatból egy az egyben megegyező, 80 mm-es hőpapír méretű elektronikus PDF nyugtát állít elő, hivatalos Code 128 vonalkóddal és visszáru bizonylatokkal:
@@ -74,6 +74,28 @@ A rendszer szigorúan oszlop-alapú nyilvántartást valósít meg (az oldalak t
 | **Visszáru** | `Checkbox` | Automatikusan bepipálódik, ha a terméket visszavitték/jóváírták |
 | **Garanciális ügyintézés** | `Select` | Kézi ügyintézési állapot (Csere, Visszatérítve, Eladva, Selejtezve) |
 
+### Notion Nézetek
+
+**Minden termék (Table)** — alapértelmezett fül az összes rekorddal (329 sor), vásárlás dátuma szerint csökkenő sorrendben. A színes `Márka` oszlop mutatja a sajátmárkát; a gyorsszűrő chippel márkára szűrhető.
+
+<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Minden termék táblanézet" width="100%" />
+
+**Aktív garanciák** — szűrt nézet (`Státusz` tartalmazza: `Aktív`), csak az érvényes garanciájú tételekkel; a lejárt és visszáruzott sorok kimaradnak.
+
+<img src="assets/notion-views/notion-aktiv_garanciak.jpeg" alt="Aktív garanciák nézet" width="100%" />
+
+**Naptár nézet** — a vásárlások a `Vásárlás dátuma` szerinti naptárban, hónap szerinti áttekintéshez.
+
+<img src="assets/notion-views/notion-naptar.jpeg" alt="Naptár nézet" width="100%" />
+
+**Visszáruk** — csak a bejelölt `Visszáru` sorok, azaz a visszavitt/jóváírt tételek.
+
+<img src="assets/notion-views/notion-visszaruk.jpeg" alt="Visszáruk nézet" width="100%" />
+
+**Részletek (oldal)** — egy rekord property-panelje (`Nyugta sor` a rejtett dedupe kulcs). A nyugtaszám és a PDF fájlnév ezen a képen adatvédelem miatt teljesen ki van takarva.
+
+<img src="assets/notion-views/notion-reszletek.jpeg" alt="Rekord részletei" width="100%" />
+
 ### Formula 2.0 Dinamikus Státusz Képlete
 A rendszer automatikusan beállítja a `Státusz` mezőben az alábbi hivatalos Notion képletet:
 ```javascript
@@ -97,6 +119,19 @@ if(
 ## 🚀 Beállítás és Üzembe Helyezés (Enrollment)
 
 Az alábbi lépések végrehajtásával csatlakoztathatod a Lidl Plus fiókodat, a Notion felületedet és a Trigger.dev ütemezőt.
+
+### 0. Lépés (ajánlott): Publikus Notion sablon duplikálása
+
+Kezdd a kész, üres sablonnal — az oszlopok, select-opciók, a Formula 2.0 státusz és mind a négy nézet már be van állítva:
+
+**[Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80)**
+
+1. Nyisd meg a linket, és kattints a jobb felső **Duplicate** ikonra (a Notion előbb bejelentkezést kér, majd a saját workspace-edbe másolja az oldalt).
+2. Hozz létre egy Notion **internal integration**-t (notion.so/profile/integrations), másold ki a tokent, és engedélyezd a Read/Insert/Update content jogokat.
+3. A duplikált adatbázison: `...` → **Connections** → integráció hozzáadása.
+4. Másold ki a 32 karakteres adatbázis-ID-t az URL-ből, és írd be `.env`-be `NOTION_DATABASE_ID` néven; a tokent `NOTION_API_KEY` néven.
+
+Az első szinkron ellenőrzi a sémát; oszlopot, formulát vagy nézetet **nem** kell kézzel létrehoznod. Sablon nélkül a kód ugyan létrehozza a sémát, de a nézet-füleket kézzel kell beállítani.
 
 ### 1. Lépés: Repository letöltése és függőségek telepítése
 
@@ -136,10 +171,10 @@ A lekérdező a hivatalos Lidl Plus OAuth 2.0 PKCE hitelesítési folyamatot has
    - Kattints a **+ New integration** gombra.
    - Adj neki egy tetszőleges nevet (pl. `Lidl Warranty Sync`), válaszd ki a munkaterületet, és ellenőrizd, hogy a **Read content**, **Update content**, és **Insert content** jogok aktívak-e.
    - Másold ki a kapott **Internal Integration Secret** kulcsot (`ntn_...` vagy `secret_...`).
-2. **Notion Adatbázis létrehozása**:
-   - Hozz létre egy új üres teljes oldalas adatbázist a Notion munkaterületeden (vagy másolj le egy meglévőt).
-   - Nevezd el: `Lidl Non-Food Garanciák & Nyugták`.
-   - *Megjegyzés:* Nem szükséges kézzel felvenned az oszlopokat! Az első szinkronizáció alkalmával a kliens automatikusan létrehozza az összes szükséges mezőt, formázást és a Formula 2.0 képletet.
+2. **Sablon duplikálása (ajánlott) vagy adatbázis létrehozása**:
+   - **Ajánlott:** duplikáld a publikus [Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80) oldalt a 0. lépés szerint — ebben már minden oszlop, select-opció, a Formula 2.0 státusz és a négy nézet benne van.
+   - Ha mégis üres adatbázist szeretnél: hozz létre egy új üres teljes oldalas adatbázist, és nevezd el `Lidl Non-Food Garanciák & Nyugták` néven.
+   - *Megjegyzés:* Az oszlopokat, select-opciókat és a Formula 2.0 státuszt az első szinkron automatikusan létrehozza. A négy nézet-fül csak akkor jön létre, ha sablonból indulsz.
 3. **Adatbázis megosztása az Integrációval**:
    - Nyisd meg az imént létrehozott adatbázis oldalát a böngészőben vagy a Notion alkalmazásban.
    - Kattints a jobb felső sarokban található `...` (három pont) menüre.
