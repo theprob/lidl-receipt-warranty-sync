@@ -245,23 +245,34 @@ NOTION_SCHEMA_LANG="hu"
 
 ### 5. Lépés: Trigger.dev Beállítás és Élesítés
 
-1. **Trigger.dev fiók létrehozása**:
+1. **Trigger.dev fiók és projekt létrehozása**:
    - Regisztrálj a [cloud.trigger.dev](https://cloud.trigger.dev) oldalon (vagy használj saját szervert).
    - Hozz létre egy új projektet (pl. `lidl-receipt-sync`).
-   - A **Project Settings** → **API Keys** menüpontban másold ki a `TRIGGER_SECRET_KEY` értéket és a projekt azonosítót (`proj_...`).
-2. **Helyi tesztelés fejlesztői módban**:
+   - A **Project Settings** → **API Keys** menüpontban másold ki a `TRIGGER_SECRET_KEY` értéket és a projekt azonosítót (`proj_...`) a `.env` fájlba (ez csak akkor kell, ha lokálisan futtatsz `npm run dev`-et vagy `npm run deploy`-t).
+2. *(Opcionális)* **Helyi tesztelés fejlesztői módban**:
+   - Csak akkor szükséges, ha élesítés előtt a saját gépedről szeretnél tesztfuttatást indítani:
    ```bash
    npm run dev
    ```
-   - Nyisd meg a terminálban kapott helyi műszerfal hivatkozást.
-   - Indítsd el a `lidl-receipts-sync` feladatot egy teszt futtatással (`{"maxPages": 1, "dryRun": true}`) a működés ellenőrzéséhez.
-3. **Élesítés a Trigger.dev Cloud környezetbe**:
-   ```bash
-   npm run deploy
-   ```
-4. **Felhős Környezeti Változók hozzáadása**:
-   - A [Trigger.dev Cloud Dashboardon](https://cloud.trigger.dev) lépj az **Environment Variables** menübe.
-   - Add hozzá a `LIDL_REFRESH_TOKEN`, `NOTION_API_KEY` és `NOTION_DATABASE_ID` értékeket.
+   - Nyisd meg a terminálban kapott helyi műszerfal linket, és indítsd el a `lidl-receipts-sync` feladatot teszt payloaddal (`{"maxPages": 1, "dryRun": true}`).
+3. **Élesítés a Trigger.dev Cloud környezetbe** *(válassz egyet)*:
+   - **A opció — Automatikus Git CI/CD (ajánlott)**:
+     - A Trigger.dev projekted **Settings** oldalán kattints az **Install GitHub app** gombra, és kösd be a repository-t.
+     - Állítsd be a `main` ágat **Production** követett ágnak (opcionálisan a `development`/`staging` ágat **Staging**-nek, vagy kapcsold be a **Preview** deployt a Pull Requestekhez). Innentől minden push/merge automatikusan deployol.
+   - **B opció — Manuális CLI deploy**:
+     ```bash
+     npm run deploy
+     ```
+4. **Felhős Környezeti Változók beállítása (lépésről lépésre)**:
+   - Nyisd meg a projektedet a [Trigger.dev Cloud Dashboardon](https://cloud.trigger.dev), majd a bal oldali menüben válaszd az **Environment Variables** menüpontot.
+   - Kattints a **New Environment Variable** (vagy **Import from .env**) gombra, és válaszd ki a célkörnyezetet (**Production**; ha használsz branch/PR alapú deployt, akkor a **Staging** / **Preview** környezetekhez is add hozzá).
+   - Vedd fel az alábbi változókat a helyi `.env` fájlodból:
+     - `TRIGGER_PROJECT_REF` — A `proj_...` projekt azonosítód a **Project Settings** → **General** / **API Keys** oldalról (felhős GitHub Integration buildhez szükséges, mert a `trigger.config.ts` a `process.env.TRIGGER_PROJECT_REF`-et olvassa).
+     - `LIDL_REFRESH_TOKEN` — A 2. lépésben az `npm run auth` által generált refresh token.
+     - `NOTION_API_KEY` — A 3. lépésben létrehozott Notion Internal Integration Secret (`ntn_...` vagy `secret_...`).
+     - `NOTION_DATABASE_ID` — A 3. lépésben kimásolt 32 karakteres Notion adatbázis-ID.
+     - `NOTION_SCHEMA_LANG` *(opcionális)* — Csak akkor add meg (`"en"` vagy `"hu"`), ha kézzel szeretnéd kényszeríteni a séma nyelvét; különben automatikusan felismeri az adatbázisból.
+   - Mentsd el a változókat a felhős futtatás vagy deploy előtt.
 5. **Automatikus ütemezés**:
    - A `weekly-lidl-receipts-schedule` nevű ütemezett feladat mostantól minden hétfőn reggel 08:00 UTC időpontban (`cron: 0 8 * * 1`) automatikusan lefut, folyamatosan naprakészen tartva a Notion garancianyilvántartásodat!
 
