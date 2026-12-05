@@ -122,16 +122,19 @@ Az alábbi lépések végrehajtásával csatlakoztathatod a Lidl Plus fiókodat,
 
 ### 0. Lépés (ajánlott): Publikus Notion sablon duplikálása
 
-Kezdd a kész, üres sablonnal — az oszlopok, select-opciók, a Formula 2.0 státusz és mind a négy nézet már be van állítva:
+Kezdd a kész, üres sablon oldallal — **mindkét nyelvi verziót** tartalmazza, az oszlopok, select-opciók, a Formula 2.0 státusz és mind a négy nézet már be van állítva:
 
 **[Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80)**
 
-1. Nyisd meg a linket, és kattints a jobb felső **Duplicate** ikonra (a Notion előbb bejelentkezést kér, majd a saját workspace-edbe másolja az oldalt).
+- **EN — Lidl Non-Food Warranty & Receipts (Template)** — angol property-nevek és státusz-szövegek.
+- **HU — Lidl Non-Food Garanciák & Nyugták (Template)** — magyar property-nevek és státusz-szövegek.
+
+1. Nyisd meg a linket, és kattints a jobb felső **Duplicate** ikonra (a Notion előbb bejelentkezést kér, majd a saját workspace-edbe másolja az oldalt). Tartsd meg a nyelvednek megfelelő adatbázist, a másikat törölheted.
 2. Hozz létre egy Notion **internal integration**-t (notion.so/profile/integrations), másold ki a tokent, és engedélyezd a Read/Insert/Update content jogokat.
-3. A duplikált adatbázison: `...` → **Connections** → integráció hozzáadása.
+3. A megtartott adatbázison: `...` → **Connections** → integráció hozzáadása.
 4. Másold ki a 32 karakteres adatbázis-ID-t az URL-ből, és írd be `.env`-be `NOTION_DATABASE_ID` néven; a tokent `NOTION_API_KEY` néven.
 
-Az első szinkron ellenőrzi a sémát; oszlopot, formulát vagy nézetet **nem** kell kézzel létrehoznod. Sablon nélkül a kód ugyan létrehozza a sémát, de a nézet-füleket kézzel kell beállítani.
+Az első szinkron ellenőrzi a sémát; oszlopot, formulát vagy nézetet **nem** kell kézzel létrehoznod. A kliens a property-nevekből automatikusan felismeri az angol vagy magyar sémát; `NOTION_SCHEMA_LANG=en|hu` csak kényszerítéshez kell. Sablon nélkül a kód ugyan létrehozza a sémát, de a nézet-füleket kézzel kell beállítani.
 
 ### 1. Lépés: Repository letöltése és függőségek telepítése
 
@@ -212,6 +215,9 @@ LIDL_LANGUAGE="hu-HU"
 # Notion Integráció
 NOTION_API_KEY="ntn_xxxxxxxxxxxxxxxxxxxxxxxxxx"
 NOTION_DATABASE_ID="a1b2c3d4e5f6789012345678abcdef01"
+# Séma nyelve: "hu" (magyar sablon) vagy "en" (angol sablon)
+# Kihagyva a property-nevekből automatikusan felismeri; üres adatbázisnál add meg.
+NOTION_SCHEMA_LANG="hu"
 ```
 
 ---

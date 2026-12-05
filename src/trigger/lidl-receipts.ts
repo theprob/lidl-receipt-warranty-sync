@@ -4,7 +4,7 @@ import { task, logger, schedules } from "@trigger.dev/sdk";
 import { LidlClient } from "../lib/lidl-client.js";
 import { NotionItemCheckResult, NotionSyncClient } from "../lib/notion-client.js";
 import { generateReceiptPdf } from "../lib/pdf-generator.js";
-import { enhanceProductName, formatStoreName, getProductBrand, getProductEmoji } from "../lib/product-helper.js";
+import { enhanceProductName, formatStoreName, getProductEmoji } from "../lib/product-helper.js";
 import { LidlArticle, LidlSyncTaskResult, SyncResultItem } from "../lib/types.js";
 
 export interface LidlSyncInput {
@@ -200,7 +200,7 @@ export async function syncLidlReceipts(
 
             if (check.exists) {
               const expectedEmoji = getProductEmoji(enhancedName, item.isReturn);
-              const expectedBrand = getProductBrand(enhancedName);
+              const expectedBrand = notionClient.brandFor(enhancedName);
               const needsBackfillUpdate =
                 !check.hasPdf ||
                 !check.hasWarrantyDuration ||

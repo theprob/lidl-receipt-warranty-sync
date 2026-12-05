@@ -122,16 +122,19 @@ Follow these three steps to enroll your Lidl Plus account, Notion database, and 
 
 ### Step 0 (recommended): Duplicate the public Notion template
 
-Start from the ready-made, empty template — columns, select options, the Formula 2.0 status and all four views are already configured:
+Start from the ready-made, empty template page — it contains **both language versions** with columns, select options, the Formula 2.0 status and all four views already configured:
 
 **[Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80)**
 
-1. Open the link and click the **Duplicate** icon in the top-right (Notion asks you to log in first, then copies the page into your workspace).
+- **EN — Lidl Non-Food Warranty & Receipts (Template)** — English property names and status labels.
+- **HU — Lidl Non-Food Garanciák & Nyugták (Template)** — Hungarian property names and status labels.
+
+1. Open the link and click the **Duplicate** icon in the top-right (Notion asks you to log in first, then copies the page into your workspace). Keep the database matching your language and delete the other one.
 2. Create a Notion **internal integration** (notion.so/profile/integrations), copy its token, and enable Read/Insert/Update content.
-3. On the duplicated database: `...` → **Connections** → add your integration.
+3. On the kept database: `...` → **Connections** → add your integration.
 4. Copy the 32-character database ID from the database URL and set it as `NOTION_DATABASE_ID` in `.env`, with the token as `NOTION_API_KEY`.
 
-The first sync run verifies the schema; you do **not** need to create any columns, formulas or views by hand. If you skip the template, the code provisions the schema itself, but the view tabs must be created manually.
+The first sync run verifies the schema; you do **not** need to create any columns, formulas or views by hand. The client auto-detects whether the database uses English or Hungarian property names; `NOTION_SCHEMA_LANG=en|hu` is only needed to force a language. If you skip the template, the code provisions the schema itself, but the view tabs must be created manually.
 
 ### Step 1: Clone Repository & Install Dependencies
 
@@ -212,6 +215,9 @@ LIDL_LANGUAGE="hu-HU"
 # Notion Integration
 NOTION_API_KEY="ntn_xxxxxxxxxxxxxxxxxxxxxxxxxx"
 NOTION_DATABASE_ID="a1b2c3d4e5f6789012345678abcdef01"
+# Schema language: "hu" (Hungarian template) or "en" (English template)
+# Auto-detected from property names when omitted; set explicitly for a blank database.
+NOTION_SCHEMA_LANG="hu"
 ```
 
 ---

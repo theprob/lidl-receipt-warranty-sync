@@ -456,7 +456,7 @@ export function getProductLinks(ian: string | null) {
  * Resolves the Lidl private brand from a resolved product name.
  * Returns "Egyéb" when no known brand token is present.
  */
-export function getProductBrand(productName: string): string {
+export function getProductBrand(productName: string, unknownBrand = "Egyéb"): string {
   const upper = (productName || "").toUpperCase();
   const brands = [
     "DISNEY STITCH",
@@ -484,7 +484,7 @@ export function getProductBrand(productName: string): string {
   for (const brand of brands) {
     if (upper.includes(brand)) return brand;
   }
-  return "Egyéb";
+  return unknownBrand;
 }
 
 /**

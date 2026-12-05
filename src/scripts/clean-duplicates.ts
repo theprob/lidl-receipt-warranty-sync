@@ -20,6 +20,17 @@ async function cleanDuplicates() {
   const notion = new Client({ auth: apiKey });
   console.log("Scanning Notion database for duplicate rows...");
 
+  const db = (await notion.databases.retrieve({ database_id: databaseId })) as {
+    properties?: Record<string, unknown>;
+  };
+  const propertyKeys = Object.keys(db.properties || {});
+  const names = {
+    receiptId: propertyKeys.includes("Receipt ID") ? "Receipt ID" : "Nyugta azonosító",
+    ian: propertyKeys.includes("Article no. / IAN") ? "Article no. / IAN" : "Cikkszám / IAN",
+    title: propertyKeys.includes("Product name") ? "Product name" : "Termék neve",
+    line: propertyKeys.includes("Receipt line") ? "Receipt line" : "Nyugta sor",
+  };
+
   const queryClient = notion.databases as unknown as {
     query: (params: unknown) => Promise<{ results: NotionPageRecord[] }>;
   };
@@ -35,12 +46,17 @@ async function cleanDuplicates() {
 
   for (const page of pages) {
     const ticketId =
-      page.properties["Nyugta azonosító"]?.rich_text?.[0]?.plain_text || "";
+      page.properties[names.receiptId]?.rich_text?.[0]?.plain_text || "";
     const rawIan =
-      page.properties["Cikkszám / IAN"]?.rich_text?.[0]?.plain_text || "";
+      page.properties[names.ian]?.rich_text?.[0]?.plain_text || "";
     const cleanIan = rawIan.replace(/^0+/, "");
 
-    const key = ticketId && cleanIan ? `${ticketId}_${cleanIan}` : `unidentified_${page.id}`;
+    const line =
+      page.properties[names.line]?.rich_text?.[0]?.plain_text || "";
+    const key =
+      ticketId && cleanIan
+        ? `${ticketId}_${cleanIan}_${line}`
+        : `unidentified_${page.id}`;
 
     const existingGroup = groups.get(key);
     if (!existingGroup) {
@@ -58,11 +74,11 @@ async function cleanDuplicates() {
 
       // Keep the first (or most complete) page, archive the rest
       const [primary, ...duplicates] = pageList;
-      const primaryTitle = primary.properties["Termék neve"]?.title?.[0]?.plain_text;
+      const primaryTitle = primary.properties[names.title]?.title?.[0]?.plain_text;
       console.log(`  Keeping primary row: ${primary.id} (${primaryTitle})`);
 
       for (const dup of duplicates) {
-        const dupTitle = dup.properties["Termék neve"]?.title?.[0]?.plain_text;
+        const dupTitle = dup.properties[names.title]?.title?.[0]?.plain_text;
         console.log(`  Archiving redundant duplicate: ${dup.id} (${dupTitle})...`);
         try {
           await notion.pages.update({

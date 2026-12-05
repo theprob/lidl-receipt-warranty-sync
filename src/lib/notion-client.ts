@@ -69,12 +69,63 @@ interface NotionPageRecord {
   properties?: Record<string, NotionPageProperty>;
 }
 
+const SCHEMA_EN: Record<string, string> = {
+  "Termék neve": "Product name",
+  "Márka": "Brand",
+  "Státusz": "Status",
+  "Cikkszám / IAN": "Article no. / IAN",
+  "Garancia időtartama": "Warranty period",
+  "Vásárlás dátuma": "Purchase date",
+  "Vételár": "Unit price",
+  "Nyugta végösszeg": "Receipt total",
+  "Üzlet": "Store",
+  "Üzlet címe & Térkép": "Store address & map",
+  "Eredeti Nyugta (PDF)": "Original receipt (PDF)",
+  "Nyugta azonosító": "Receipt ID",
+  "Nyugta sor": "Receipt line",
+  "Google Keresés": "Google search",
+  "Visszáru": "Return",
+  "Garanciális ügyintézés": "Warranty handling",
+};
+
+const SCHEMA_TEXTS = {
+  hu: {
+    active: "🛡️ Aktív garancia",
+    expired: "❌ Lejárt garancia",
+    returned: "🔄 Visszáru",
+    unknownBrand: "Egyéb",
+  },
+  en: {
+    active: "🛡️ Active warranty",
+    expired: "❌ Warranty expired",
+    returned: "🔄 Returned",
+    unknownBrand: "Other",
+  },
+};
+
 export class NotionSyncClient {
   public notion: Client;
   private apiKey: string;
   private databaseId: string;
   private schemaVerified = false;
   private warrantyDurationType: "number" | "select" = "number";
+  private lang: "hu" | "en" =
+    (process.env.NOTION_SCHEMA_LANG || "").toLowerCase() === "en" ? "en" : "hu";
+  private forceLang = ["en", "hu"].includes(
+    (process.env.NOTION_SCHEMA_LANG || "").toLowerCase()
+  );
+
+  private p(name: string): string {
+    return this.lang === "en" ? SCHEMA_EN[name] ?? name : name;
+  }
+
+  private get tx() {
+    return SCHEMA_TEXTS[this.lang];
+  }
+
+  brandFor(productName: string): string {
+    return getProductBrand(productName, this.tx.unknownBrand);
+  }
 
   constructor(config: NotionSyncConfig) {
     this.apiKey = config.apiKey;
@@ -191,63 +242,72 @@ export class NotionSyncClient {
       const existingProperties = db.properties || {};
       const propertiesToUpdate: Record<string, unknown> = {};
 
+      if (!this.forceLang) {
+        const keys = Object.keys(existingProperties);
+        this.lang = ["Product name", "Brand", "Status", "Purchase date", "Receipt ID"].some((k) =>
+          keys.includes(k)
+        )
+          ? "en"
+          : "hu";
+      }
+
       const titlePropKey = Object.keys(existingProperties).find(
         (k) => existingProperties[k].type === "title"
       );
 
-      if (titlePropKey && titlePropKey !== "Termék neve") {
-        propertiesToUpdate[titlePropKey] = { name: "Termék neve" };
+      if (titlePropKey && titlePropKey !== this.p("Termék neve")) {
+        propertiesToUpdate[titlePropKey] = { name: this.p("Termék neve") };
       }
 
-      if (!existingProperties["Cikkszám / IAN"]) {
-        propertiesToUpdate["Cikkszám / IAN"] = { rich_text: {} };
+      if (!existingProperties[this.p("Cikkszám / IAN")]) {
+        propertiesToUpdate[this.p("Cikkszám / IAN")] = { rich_text: {} };
       }
-      if (!existingProperties["Eredeti Nyugta (PDF)"]) {
-        propertiesToUpdate["Eredeti Nyugta (PDF)"] = { files: {} };
+      if (!existingProperties[this.p("Eredeti Nyugta (PDF)")]) {
+        propertiesToUpdate[this.p("Eredeti Nyugta (PDF)")] = { files: {} };
       }
-      if (!existingProperties["Vásárlás dátuma"]) {
-        propertiesToUpdate["Vásárlás dátuma"] = { date: {} };
+      if (!existingProperties[this.p("Vásárlás dátuma")]) {
+        propertiesToUpdate[this.p("Vásárlás dátuma")] = { date: {} };
       }
-      if (!existingProperties["Visszáru"]) {
-        propertiesToUpdate["Visszáru"] = { checkbox: {} };
+      if (!existingProperties[this.p("Visszáru")]) {
+        propertiesToUpdate[this.p("Visszáru")] = { checkbox: {} };
       }
 
       // Remove redundant "Garancia lejárata" column
-      if (existingProperties["Garancia lejárata"]) {
-        propertiesToUpdate["Garancia lejárata"] = null;
+      if (existingProperties[this.p("Garancia lejárata")]) {
+        propertiesToUpdate[this.p("Garancia lejárata")] = null;
       }
       // Remove unused columns
-      if (existingProperties["Termék képe"]) {
-        propertiesToUpdate["Termék képe"] = null;
+      if (existingProperties[this.p("Termék képe")]) {
+        propertiesToUpdate[this.p("Termék képe")] = null;
       }
-      if (existingProperties["Lidl Service"]) {
-        propertiesToUpdate["Lidl Service"] = null;
+      if (existingProperties[this.p("Lidl Service")]) {
+        propertiesToUpdate[this.p("Lidl Service")] = null;
       }
 
-      if (!existingProperties["Vételár"]) {
-        propertiesToUpdate["Vételár"] = {
+      if (!existingProperties[this.p("Vételár")]) {
+        propertiesToUpdate[this.p("Vételár")] = {
           number: { format: "forint" },
         };
       }
-      if (!existingProperties["Nyugta végösszeg"]) {
-        propertiesToUpdate["Nyugta végösszeg"] = {
+      if (!existingProperties[this.p("Nyugta végösszeg")]) {
+        propertiesToUpdate[this.p("Nyugta végösszeg")] = {
           number: { format: "forint" },
         };
       }
-      if (!existingProperties["Üzlet"]) {
-        propertiesToUpdate["Üzlet"] = { select: {} };
+      if (!existingProperties[this.p("Üzlet")]) {
+        propertiesToUpdate[this.p("Üzlet")] = { select: {} };
       }
-      if (!existingProperties["Üzlet címe & Térkép"]) {
-        propertiesToUpdate["Üzlet címe & Térkép"] = { url: {} };
+      if (!existingProperties[this.p("Üzlet címe & Térkép")]) {
+        propertiesToUpdate[this.p("Üzlet címe & Térkép")] = { url: {} };
       }
-      if (!existingProperties["Nyugta azonosító"]) {
-        propertiesToUpdate["Nyugta azonosító"] = { rich_text: {} };
+      if (!existingProperties[this.p("Nyugta azonosító")]) {
+        propertiesToUpdate[this.p("Nyugta azonosító")] = { rich_text: {} };
       }
-      if (!existingProperties["Nyugta sor"]) {
-        propertiesToUpdate["Nyugta sor"] = { rich_text: {} };
+      if (!existingProperties[this.p("Nyugta sor")]) {
+        propertiesToUpdate[this.p("Nyugta sor")] = { rich_text: {} };
       }
-      if (!existingProperties["Márka"]) {
-        propertiesToUpdate["Márka"] = {
+      if (!existingProperties[this.p("Márka")]) {
+        propertiesToUpdate[this.p("Márka")] = {
           select: {
             options: [
               { name: "PARKSIDE", color: "blue" },
@@ -272,41 +332,52 @@ export class NotionSyncClient {
               { name: "DISNEY STITCH", color: "purple" },
               { name: "MAX & MILA", color: "pink" },
               { name: "LIDL", color: "default" },
-              { name: "Egyéb", color: "gray" },
+              { name: this.tx.unknownBrand, color: "gray" },
             ],
           },
         };
       }
-      if (!existingProperties["Google Keresés"]) {
-        propertiesToUpdate["Google Keresés"] = { url: {} };
+      if (!existingProperties[this.p("Google Keresés")]) {
+        propertiesToUpdate[this.p("Google Keresés")] = { url: {} };
       }
-      if (existingProperties["Garancia időtartama"]) {
+      if (existingProperties[this.p("Garancia időtartama")]) {
         this.warrantyDurationType =
-          existingProperties["Garancia időtartama"].type === "select" ? "select" : "number";
+          existingProperties[this.p("Garancia időtartama")].type === "select" ? "select" : "number";
       } else {
         this.warrantyDurationType = "number";
-        propertiesToUpdate["Garancia időtartama"] = {
+        propertiesToUpdate[this.p("Garancia időtartama")] = {
           number: { format: "number" },
         };
       }
 
-      if (!existingProperties["Garanciális ügyintézés"]) {
-        propertiesToUpdate["Garanciális ügyintézés"] = {
+      if (!existingProperties[this.p("Garanciális ügyintézés")]) {
+        propertiesToUpdate[this.p("Garanciális ügyintézés")] = {
           select: {
-            options: [
-              { name: "💰 Garanciában visszatérített", color: "green" },
-              { name: "🔧 Garanciális csere / ügyintézés alatt", color: "yellow" },
-              { name: "📦 Eladva / Elajándékozva", color: "purple" },
-              { name: "🗑️ Selejtezve", color: "gray" },
-            ],
+            options: this.lang === "en"
+              ? [
+                  { name: "💰 Refunded under warranty", color: "green" },
+                  { name: "🔧 Warranty replacement / in progress", color: "yellow" },
+                  { name: "📦 Sold / gifted", color: "purple" },
+                  { name: "🗑️ Scrapped", color: "gray" },
+                ]
+              : [
+                  { name: "💰 Garanciában visszatérített", color: "green" },
+                  { name: "🔧 Garanciális csere / ügyintézés alatt", color: "yellow" },
+                  { name: "📦 Eladva / Elajándékozva", color: "purple" },
+                  { name: "🗑️ Selejtezve", color: "gray" },
+                ],
           },
         };
       }
 
-      // Státusz formula with Formula 2.0 colors and dateAdd calculation
-      propertiesToUpdate["Státusz"] = {
+      // Status formula with Formula 2.0 colors and dateAdd calculation
+      const handling = this.p("Garanciális ügyintézés");
+      const returned = this.p("Visszáru");
+      const purchaseDate = this.p("Vásárlás dátuma");
+      const warrantyPeriod = this.p("Garancia időtartama");
+      propertiesToUpdate[this.p("Státusz")] = {
         formula: {
-          expression: 'if(!empty(prop("Garanciális ügyintézés")), prop("Garanciális ügyintézés").style("purple_background"), if(prop("Visszáru"), "🔄 Visszáru".style("orange_background"), if(now() > dateAdd(prop("Vásárlás dátuma"), prop("Garancia időtartama"), "years"), "❌ Lejárt garancia".style("red_background"), "🛡️ Aktív garancia".style("green_background"))))',
+          expression: `if(!empty(prop("${handling}")), prop("${handling}").style("purple_background"), if(prop("${returned}"), "${this.tx.returned}".style("orange_background"), if(now() > dateAdd(prop("${purchaseDate}"), prop("${warrantyPeriod}"), "years"), "${this.tx.expired}".style("red_background"), "${this.tx.active}".style("green_background"))))`,
         },
       };
 
@@ -352,7 +423,7 @@ export class NotionSyncClient {
       const response = await queryClient.query({
         database_id: this.databaseId,
         filter: {
-          property: "Nyugta azonosító",
+          property: this.p("Nyugta azonosító"),
           rich_text: {
             contains: ticketId,
           },
@@ -363,23 +434,23 @@ export class NotionSyncClient {
 
       for (const page of response.results) {
         const pageIan = (
-          page.properties?.["Cikkszám / IAN"]?.rich_text?.[0]?.plain_text || ""
+          page.properties?.[this.p("Cikkszám / IAN")]?.rich_text?.[0]?.plain_text || ""
         ).replace(/^0+/, "");
 
         if (pageIan !== cleanIan && pageIan !== rawIan) continue;
 
         const statusVal =
-          page.properties?.["Státusz"]?.formula?.string ||
-          page.properties?.["Státusz"]?.select?.name;
-        const hasPdf = (page.properties?.["Eredeti Nyugta (PDF)"]?.files?.length ?? 0) > 0;
-        const warrantyProp = page.properties?.["Garancia időtartama"];
+          page.properties?.[this.p("Státusz")]?.formula?.string ||
+          page.properties?.[this.p("Státusz")]?.select?.name;
+        const hasPdf = (page.properties?.[this.p("Eredeti Nyugta (PDF)")]?.files?.length ?? 0) > 0;
+        const warrantyProp = page.properties?.[this.p("Garancia időtartama")];
         const hasWarrantyDuration =
           warrantyProp?.number != null || !!warrantyProp?.select?.name;
-        const currentTitle = page.properties?.["Termék neve"]?.title?.[0]?.plain_text;
-        const hasDateRange = page.properties?.["Vásárlás dátuma"]?.date?.end != null;
+        const currentTitle = page.properties?.[this.p("Termék neve")]?.title?.[0]?.plain_text;
+        const hasDateRange = page.properties?.[this.p("Vásárlás dátuma")]?.date?.end != null;
         const currentEmoji = page.icon?.emoji;
-        const rowLine = page.properties?.["Nyugta sor"]?.rich_text?.[0]?.plain_text;
-        const rowBrand = page.properties?.["Márka"]?.select?.name;
+        const rowLine = page.properties?.[this.p("Nyugta sor")]?.rich_text?.[0]?.plain_text;
+        const rowBrand = page.properties?.[this.p("Márka")]?.select?.name;
 
         matches.push({
           pageId: page.id,
@@ -445,7 +516,7 @@ export class NotionSyncClient {
 
   private buildWarrantyDurationProperty(warrantyYears: number): Record<string, unknown> {
     if (this.warrantyDurationType === "select") {
-      return { select: { name: `${warrantyYears} év` } };
+      return { select: { name: `${warrantyYears} ${this.lang === "en" ? "years" : "év"}` } };
     }
     return { number: warrantyYears };
   }
@@ -499,7 +570,7 @@ export class NotionSyncClient {
       },
       "Márka": {
         select: {
-          name: getProductBrand(enhancedName),
+          name: this.brandFor(enhancedName),
         },
       },
       "Vásárlás dátuma": {
@@ -557,7 +628,7 @@ export class NotionSyncClient {
     const pageParams = {
       parent: { database_id: this.databaseId },
       icon: { type: "emoji", emoji: pageEmoji } as Parameters<typeof this.notion.pages.create>[0]["icon"],
-      properties: properties as unknown as Parameters<typeof this.notion.pages.create>[0]["properties"],
+      properties: Object.fromEntries(Object.entries(properties).map(([k, v]) => [this.p(k), v])) as unknown as Parameters<typeof this.notion.pages.create>[0]["properties"],
     };
     const res = await this.notion.pages.create(pageParams);
     return res.id;
@@ -611,7 +682,7 @@ export class NotionSyncClient {
       },
       "Márka": {
         select: {
-          name: getProductBrand(enhancedName),
+          name: this.brandFor(enhancedName),
         },
       },
       "Vásárlás dátuma": {
@@ -666,7 +737,7 @@ export class NotionSyncClient {
     await this.notion.pages.update({
       page_id: pageId,
       icon: { type: "emoji", emoji: pageEmoji } as Parameters<typeof this.notion.pages.update>[0]["icon"],
-      properties: properties as unknown as Parameters<typeof this.notion.pages.update>[0]["properties"],
+      properties: Object.fromEntries(Object.entries(properties).map(([k, v]) => [this.p(k), v])) as unknown as Parameters<typeof this.notion.pages.update>[0]["properties"],
       cover: null,
     });
   }
@@ -685,7 +756,7 @@ export class NotionSyncClient {
       await this.notion.pages.update({
         page_id: pageId,
         properties: {
-          "Visszáru": {
+          [this.p("Visszáru")]: {
             checkbox: true,
           },
         },
