@@ -276,12 +276,12 @@ export class LidlClient {
       let cleanName = rawDescription;
 
       const ianInDescMatch = rawDescription.match(
-        /(.+?)['\s]+(?:'| )0?(\d{6,7})\s*$/
+        /(.+?)[\s']+(?:IAN[:\s]*)?0?(\d{5,7})\s*$/i
       );
       if (ianInDescMatch) {
         cleanName = ianInDescMatch[1].trim();
         ian = ianInDescMatch[2];
-      } else if (/^0[3456789]\d{5}$/.test(artId)) {
+      } else if (/^0?[3456789]\d{5}$/.test(artId)) {
         ian = artId.replace(/^0+/, "");
       }
 

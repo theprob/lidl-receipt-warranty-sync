@@ -58,16 +58,18 @@ The integration operates strictly column-based (leaving page bodies clean):
 | Property Name | Property Type | Description |
 | :--- | :--- | :--- |
 | **Termék neve** | `Title` | Resolved and formatted brand product name |
+| **Márka** | `Select` | Private-label brand resolved from the product name (PARKSIDE, LIVARNO, SILVERCREST, …); filterable |
 | **Státusz** | `Formula` | Dynamic real-time warranty status calculated via Formula 2.0 |
 | **Cikkszám / IAN** | `Rich Text` | Official 6–7 digit Lidl IAN article number |
 | **Garancia időtartama** | `Number` | Warranty length in years (`3` or `5`) |
-| **Vásárlás dátuma** | `Date` (range) | Purchase date to warranty expiration date (`start → end`) |
+| **Vásárlás dátuma** | `Date` | Single purchase date (warranty expiry is computed by the `Státusz` formula) |
 | **Vételár** | `Number` (HUF) | Gross purchase price of the item |
 | **Nyugta végösszeg** | `Number` (HUF) | Total gross receipt purchase amount |
 | **Üzlet** | `Select` | Clean formatted store name (e.g. *Lidl - Biatorbágy, Budaörsi út 4.*) |
 | **Üzlet címe & Térkép** | `URL` | Direct Google Maps search link to the store |
 | **Eredeti Nyugta (PDF)** | `Files` | Direct Notion attachment containing the 1:1 thermal POS PDF |
 | **Nyugta azonosító** | `Rich Text` | Unique 23-digit electronic Lidl receipt ID |
+| **Nyugta sor** | `Rich Text` | Internal raw POS line used as dedupe key for same-IAN multi-line receipts (hidden in views) |
 | **Google Keresés** | `URL` | Direct search link for user manuals and replacement parts |
 | **Visszáru** | `Checkbox` | Automatically checked if item was returned/refunded |
 | **Garanciális ügyintézés** | `Select` | Manual lifecycle tag (Replacement, Refunded, Sold, Scrapped) |

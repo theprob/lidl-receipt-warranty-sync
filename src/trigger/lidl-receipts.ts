@@ -4,7 +4,7 @@ import { task, logger, schedules } from "@trigger.dev/sdk";
 import { LidlClient } from "../lib/lidl-client.js";
 import { NotionItemCheckResult, NotionSyncClient } from "../lib/notion-client.js";
 import { generateReceiptPdf } from "../lib/pdf-generator.js";
-import { enhanceProductName, formatStoreName } from "../lib/product-helper.js";
+import { enhanceProductName, formatStoreName, getProductBrand, getProductEmoji } from "../lib/product-helper.js";
 import { LidlArticle, LidlSyncTaskResult, SyncResultItem } from "../lib/types.js";
 
 export interface LidlSyncInput {
@@ -105,13 +105,53 @@ export async function syncLidlReceipts(
 
         // Pre-check Notion items so we only render/upload PDF if at least one item is new or missing a PDF/warranty
         const itemChecks = new Map<LidlArticle, NotionItemCheckResult>();
+        const claimedPages = new Set<string>();
         let needsPdfUpload = !notionClient;
         if (notionClient) {
           for (const item of detail.nonFoodArticles) {
             const ian = (item.ian || item.artId || "").replace(/^0+/, "");
-            const check = await notionClient.checkItemExists(detail.id, ian);
-            itemChecks.set(item, check);
-            if (!check.exists || !check.hasPdf) {
+            const enhancedName = enhanceProductName(item.cleanName, item.ian);
+            const line = item.description || item.cleanName || "";
+            const check = await notionClient.checkItemExists(detail.id, ian, line);
+
+            const exactAvailable =
+              check.exists && check.pageId && !claimedPages.has(check.pageId);
+            const candidates = (check.matches || []).filter(
+              (m) => !claimedPages.has(m.pageId)
+            );
+            const chosen = exactAvailable
+              ? {
+                  pageId: check.pageId as string,
+                  title: check.currentTitle,
+                  currentStatus: check.currentStatus,
+                  currentEmoji: check.currentEmoji,
+                  hasPdf: check.hasPdf,
+                  hasWarrantyDuration: check.hasWarrantyDuration,
+                  hasDateRange: check.hasDateRange,
+                  line: check.currentLine,
+                  brand: check.currentBrand,
+                }
+              : candidates.find((m) => !m.line) ??
+                candidates.find((m) => m.title === enhancedName) ??
+                candidates[0];
+
+            if (chosen) {
+              claimedPages.add(chosen.pageId);
+              itemChecks.set(item, {
+                exists: true,
+                pageId: chosen.pageId,
+                currentStatus: chosen.currentStatus,
+                currentTitle: chosen.title,
+                currentEmoji: chosen.currentEmoji,
+                currentLine: chosen.line,
+                currentBrand: chosen.brand,
+                hasPdf: chosen.hasPdf,
+                hasWarrantyDuration: chosen.hasWarrantyDuration,
+                hasDateRange: chosen.hasDateRange,
+              });
+              if (!chosen.hasPdf) needsPdfUpload = true;
+            } else {
+              itemChecks.set(item, { exists: false });
               needsPdfUpload = true;
             }
           }
@@ -159,10 +199,21 @@ export async function syncLidlReceipts(
             const check = itemChecks.get(item) || { exists: false };
 
             if (check.exists) {
-              const needsBackfillUpdate = !check.hasPdf || !check.hasWarrantyDuration || !!item.isReturn;
+              const expectedEmoji = getProductEmoji(enhancedName, item.isReturn);
+              const expectedBrand = getProductBrand(enhancedName);
+              const needsBackfillUpdate =
+                !check.hasPdf ||
+                !check.hasWarrantyDuration ||
+                !!item.isReturn ||
+                !!check.hasDateRange ||
+                !check.currentEmoji ||
+                check.currentEmoji !== expectedEmoji ||
+                !check.currentLine ||
+                check.currentBrand !== expectedBrand ||
+                (check.currentTitle && check.currentTitle !== enhancedName);
               if (needsBackfillUpdate && check.pageId && !dryRun) {
                 logger.info(
-                  `🔧 Updating existing Notion row missing PDF/warranty/return: ${enhancedName} (IAN: ${ian}, Page: ${check.pageId})`
+                  `🔧 Updating existing Notion row: ${enhancedName} (IAN: ${ian}, Page: ${check.pageId})`
                 );
                 await notionClient.updateWarrantyStatusIfNeeded(
                   check.pageId,

@@ -84,23 +84,36 @@ async function runFullBackfill() {
         );
 
         // 3. Process each non-food warranty item
+        const claimedPages = new Set<string>();
         for (const item of detail.nonFoodArticles) {
           const ian = (item.ian || item.artId || "").replace(/^0+/, "");
           const enhancedName = enhanceProductName(item.cleanName, item.ian);
+          const line = item.description || item.cleanName || "";
 
-          const check = await notionClient.checkItemExists(detail.id, ian);
+          const check = await notionClient.checkItemExists(detail.id, ian, line);
+          const exactAvailable =
+            check.exists && check.pageId && !claimedPages.has(check.pageId);
+          const candidates = (check.matches || []).filter(
+            (m) => !claimedPages.has(m.pageId)
+          );
+          const chosen = exactAvailable
+            ? { pageId: check.pageId as string, currentStatus: check.currentStatus, line: check.currentLine }
+            : candidates.find((m) => !m.line) ??
+              candidates.find((m) => m.title === enhancedName) ??
+              candidates[0];
 
-          if (check.exists && check.pageId) {
+          if (chosen?.pageId) {
+            claimedPages.add(chosen.pageId);
             console.log(`   ℹ️  Already exists in Notion (${enhancedName}). Updating status & PDF if needed...`);
             await notionClient.updateWarrantyStatusIfNeeded(
-              check.pageId,
+              chosen.pageId,
               detail.date,
               enhancedName,
-              check.currentStatus,
+              chosen.currentStatus ?? check.currentStatus,
               item.isReturn
             );
             await notionClient.updateEntryWithMedia(
-              check.pageId,
+              chosen.pageId,
               detail,
               item,
               { pdfUploadId }

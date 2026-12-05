@@ -58,16 +58,18 @@ A rendszer szigorúan oszlop-alapú nyilvántartást valósít meg (az oldalak t
 | Oszlop neve | Típus | Leírás |
 | :--- | :--- | :--- |
 | **Termék neve** | `Title` | Feloldott, formázott teljes magyar terméknév |
+| **Márka** | `Select` | A terméknévből feloldott sajátmárka (PARKSIDE, LIVARNO, SILVERCREST, …); szűrhető |
 | **Státusz** | `Formula` | Valós idejű dinamikus státusz Formula 2.0 képlettel |
 | **Cikkszám / IAN** | `Rich Text` | Hivatalos 6–7 számjegyű Lidl IAN termékkód |
 | **Garancia időtartama** | `Number` | Garancia időtartama években (`3` vagy `5`) |
-| **Vásárlás dátuma** | `Date` (tartomány) | Vásárlás napja és a garancia lejárata (`kezdő dátum → záró dátum`) |
+| **Vásárlás dátuma** | `Date` | Egyetlen vásárlási dátum (a garancia lejáratát a `Státusz` képlet számolja) |
 | **Vételár** | `Number` (Ft) | A termék bruttó egységára |
 | **Nyugta végösszeg** | `Number` (Ft) | A teljes vásárlási bizonylat végösszege |
 | **Üzlet** | `Select` | Formázott bolt elnevezés (pl. *Lidl - Biatorbágy, Budaörsi út 4.*) |
 | **Üzlet címe & Térkép** | `URL` | Közvetlen Google Maps keresési hivatkozás |
 | **Eredeti Nyugta (PDF)** | `Files` | Közvetlen Notion csatolmány az 1:1 elektronikus nyugtamásolattal |
 | **Nyugta azonosító** | `Rich Text` | Egyedi 23 jegyű hivatalos elektronikus bizonylatszám |
+| **Nyugta sor** | `Rich Text` | Belső, nyers POS-sor az azonos IAN-ű több soros nyugták dedupe kulcsához (nézetekben rejtve) |
 | **Google Keresés** | `URL` | Közvetlen link használati útmutatók és pótalkatrészek kereséséhez |
 | **Visszáru** | `Checkbox` | Automatikusan bepipálódik, ha a terméket visszavitték/jóváírták |
 | **Garanciális ügyintézés** | `Select` | Kézi ügyintézési állapot (Csere, Visszatérítve, Eladva, Selejtezve) |

@@ -153,6 +153,18 @@ export const IAN_PRODUCT_MAP: Record<string, string> = {
   "496223": "PARKSIDE Szigetelőszalag készlet",
   "510871": "PARKSIDE Acélfúrókészlet",
   "521044": "DISNEY STITCH Takaró és párna szett",
+  "359458": "Kombinált szögmérő",
+  "365090": "PARKSIDE Akkus fúrókalapács",
+  "375366": "PARKSIDE Munkáskesztyű",
+  "373823": "Körömcsipesz",
+  "373691": "ZOOFARI Kisállat kefe",
+  "374607": "ZOOFARI Kisállat kiegészítő",
+  "499590": "Reszelő készlet",
+  "499817": "Olló készlet (S)",
+  "444603": "PARKSIDE Fúrókorona készlet",
+  "456606": "PARKSIDE Kézi csiszoló",
+  "510264": "PARKSIDE Kézi csiszoló",
+  "472647": "PARKSIDE Kézi véső készlet (2 db)",
 };
 
 /**
@@ -197,12 +209,23 @@ export function enhanceProductName(rawName: string, ian?: string | null): string
   let clean = rawName
     .replace(/\s*\(?IAN[:\s]*0?\d+\)?\s*$/i, "")
     .replace(/['"]+\s*0?\d{5,7}\s*$/i, "")
-    .replace(/\s+0\d{6}\s*$/i, "")
+    .replace(/\s+0\d{5,7}\s*$/i, "")
+    .replace(/\s+\d{6}\s*$/i, "")
     .trim();
+
+  // If text ends with truncated word like "Acélfúróké" -> "Acélfúrókészlet"
+  clean = clean
+    .replace(/(?<![\p{L}\p{N}])Acélfúróké(?![\p{L}\p{N}])/giu, "Acélfúrókészlet")
+    .replace(/(?<![\p{L}\p{N}])Fúrószárké(?![\p{L}\p{N}])/giu, "Fúrószárkészlet")
+    .replace(/(?<![\p{L}\p{N}])Csavarké(?![\p{L}\p{N}])/giu, "Csavarkészlet")
+    .replace(/(?<![\p{L}\p{N}])Készl(?![\p{L}\p{N}])/giu, "Készlet")
+    .replace(/(?<![\p{L}\p{N}])Készle(?![\p{L}\p{N}])/giu, "Készlet")
+    .replace(/(?<![\p{L}\p{N}])Ké(?![\p{L}\p{N}])/giu, "Készlet");
 
   const upper = clean.toUpperCase();
 
   // 2. Specific brand prefixing & expansions for common Lidl non-food patterns
+  if (upper.includes("ACÉLFÚRÓ")) return "PARKSIDE Acélfúrókészlet";
   if (upper.includes("MAGASNYOMÁ")) return "PARKSIDE Magasnyomású mosó";
   if (upper.includes("SZÁRAZ-NED")) return "PARKSIDE Száraz-nedves porszívó";
   if (upper.includes("SZŰRŐZSÁK")) return "PARKSIDE Porszívó szűrőzsák készlet";
@@ -329,13 +352,13 @@ export function enhanceProductName(rawName: string, ian?: string | null): string
 
   // 3. Fallback: expand common Hungarian abbreviations
   clean = clean
-    .replace(/\bFF\b/gi, "LIVERGY Férfi")
-    .replace(/\bNŐI\b/gi, "ESMARA Női")
-    .replace(/\bKPÁR\b/gi, "CRIVIT Kerékpáros")
-    .replace(/\bAKKU\b/gi, "Akkumulátor")
-    .replace(/\bTÖLTŐ\b/gi, "Akkutöltő")
-    .replace(/\bFÚRÓ\b/gi, "Fúrógép")
-    .replace(/\bCSAVAR\b/gi, "Csavarozó");
+    .replace(/(?<![\p{L}\p{N}])FF(?![\p{L}\p{N}])/giu, "LIVERGY Férfi")
+    .replace(/(?<![\p{L}\p{N}])NŐI(?![\p{L}\p{N}])/giu, "ESMARA Női")
+    .replace(/(?<![\p{L}\p{N}])KPÁR(?![\p{L}\p{N}])/giu, "CRIVIT Kerékpáros")
+    .replace(/(?<![\p{L}\p{N}])AKKU(?![\p{L}\p{N}])/giu, "Akkumulátor")
+    .replace(/(?<![\p{L}\p{N}])TÖLTŐ(?![\p{L}\p{N}])/giu, "Akkutöltő")
+    .replace(/(?<![\p{L}\p{N}])FÚRÓ(?![\p{L}\p{N}])/giu, "Fúrógép")
+    .replace(/(?<![\p{L}\p{N}])CSAVAR(?![\p{L}\p{N}])/giu, "Csavarozó");
 
   // Normalize leftover ALL-CAPS non-brand words to lowercase while preserving brand prefixes
   const words = clean.split(/\s+/);
@@ -430,11 +453,92 @@ export function getProductLinks(ian: string | null) {
   };
 }
 /**
+ * Resolves the Lidl private brand from a resolved product name.
+ * Returns "Egyéb" when no known brand token is present.
+ */
+export function getProductBrand(productName: string): string {
+  const upper = (productName || "").toUpperCase();
+  const brands = [
+    "DISNEY STITCH",
+    "MAX & MILA",
+    "ULTIMATE SPEED",
+    "GRILLMEISTER",
+    "SILVERCREST",
+    "LIVARNO",
+    "CRIVIT",
+    "ERNESTO",
+    "ZOOFARI",
+    "LIVERGY",
+    "ESMARA",
+    "TRONIC",
+    "AURIOL",
+    "AQUAPUR",
+    "BAUFIX",
+    "TOPMOVE",
+    "NERF",
+    "WD-40",
+    "3M",
+    "PARKSIDE",
+    "LIDL",
+  ];
+  for (const brand of brands) {
+    if (upper.includes(brand)) return brand;
+  }
+  return "Egyéb";
+}
+
+/**
  * Selects an appropriate emoji icon for a product to enhance visual appearance in Notion
  */
 export function getProductEmoji(productName: string, isReturn?: boolean): string {
   if (isReturn) return "🔄";
   const upper = productName.toUpperCase();
+
+  if (upper.includes("PARKSIDE PERFORMANCE")) {
+    return "⚡";
+  }
+  if (upper.includes("PARKSIDE")) {
+    return "🛠️";
+  }
+  if (upper.includes("LIVARNO")) {
+    return "💡";
+  }
+  if (upper.includes("CRIVIT")) {
+    return "🚴";
+  }
+  if (upper.includes("SILVERCREST")) {
+    return "☕";
+  }
+  if (upper.includes("ERNESTO")) {
+    return "☕";
+  }
+  if (upper.includes("ZOOFARI")) {
+    return "🐾";
+  }
+  if (upper.includes("LIVERGY") || upper.includes("ESMARA")) {
+    return "👕";
+  }
+  if (upper.includes("TRONIC") || upper.includes("AURIOL")) {
+    return "🔋";
+  }
+  if (upper.includes("ULTIMATE SPEED") || upper.includes("W5")) {
+    return "🚗";
+  }
+  if (upper.includes("AQUAPUR")) {
+    return "🧽";
+  }
+  if (upper.includes("BAUFIX")) {
+    return "🎨";
+  }
+  if (upper.includes("GRILLMEISTER")) {
+    return "🍖";
+  }
+  if (upper.includes("TOPMOVE") || upper.includes("WD-40")) {
+    return "🚗";
+  }
+  if (upper.includes("NERF")) {
+    return "🎯";
+  }
 
   if (upper.includes("PERFORMANCE") || upper.includes("AKKUS") || upper.includes("FÚRÓ") || upper.includes("CSISZOLÓ")) {
     return "⚡";
@@ -460,13 +564,13 @@ export function getProductEmoji(productName: string, isReturn?: boolean): string
   if (upper.includes("SISAK") || upper.includes("KERÉKPÁR") || upper.includes("SPORT") || upper.includes("PADEL")) {
     return "🚴";
   }
-  if (upper.includes("KUTYA") || upper.includes("KISÁLLAT") || upper.includes("ZOOFARI")) {
+  if (upper.includes("KUTYA") || upper.includes("KISÁLLAT")) {
     return "🐾";
   }
   if (upper.includes("RUHA") || upper.includes("PÓLÓ") || upper.includes("NADRÁG") || upper.includes("ÁGYNEMŰ") || upper.includes("PAPUCS")) {
     return "👕";
   }
-  if (upper.includes("ELEM") || upper.includes("AKKU") || upper.includes("TRONIC")) {
+  if (upper.includes("ELEM") || upper.includes("AKKU")) {
     return "🔋";
   }
   return "🛠️";

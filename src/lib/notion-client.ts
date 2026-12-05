@@ -4,6 +4,7 @@ import {
   calculateWarranty,
   enhanceProductName,
   formatStoreName,
+  getProductBrand,
   getProductEmoji,
   getProductLinks,
 } from "./product-helper.js";
@@ -13,14 +14,31 @@ export interface NotionSyncConfig {
   databaseId: string;
 }
 
+export interface NotionRowMatch {
+  pageId: string;
+  title?: string;
+  line?: string;
+  currentStatus?: string;
+  currentEmoji?: string;
+  brand?: string;
+  hasPdf?: boolean;
+  hasWarrantyDuration?: boolean;
+  hasDateRange?: boolean;
+}
+
 export interface NotionItemCheckResult {
   exists: boolean;
   pageId?: string;
   currentStatus?: string;
   hasPdf?: boolean;
   hasWarrantyDuration?: boolean;
+  hasDateRange?: boolean;
+  currentTitle?: string;
+  currentEmoji?: string;
+  currentLine?: string;
+  currentBrand?: string;
+  matches?: NotionRowMatch[];
 }
-
 export interface CreateEntryOptions {
   pdfUploadId?: string | null;
   pdfUrl?: string | null;
@@ -42,10 +60,12 @@ interface NotionPageProperty {
   select?: { name?: string };
   files?: unknown[];
   number?: number;
+  date?: { start?: string; end?: string | null };
 }
 
 interface NotionPageRecord {
   id: string;
+  icon?: { emoji?: string } | null;
   properties?: Record<string, NotionPageProperty>;
 }
 
@@ -223,10 +243,43 @@ export class NotionSyncClient {
       if (!existingProperties["Nyugta azonosító"]) {
         propertiesToUpdate["Nyugta azonosító"] = { rich_text: {} };
       }
+      if (!existingProperties["Nyugta sor"]) {
+        propertiesToUpdate["Nyugta sor"] = { rich_text: {} };
+      }
+      if (!existingProperties["Márka"]) {
+        propertiesToUpdate["Márka"] = {
+          select: {
+            options: [
+              { name: "PARKSIDE", color: "blue" },
+              { name: "LIVARNO", color: "purple" },
+              { name: "CRIVIT", color: "green" },
+              { name: "SILVERCREST", color: "orange" },
+              { name: "ERNESTO", color: "yellow" },
+              { name: "ZOOFARI", color: "pink" },
+              { name: "LIVERGY", color: "brown" },
+              { name: "ESMARA", color: "red" },
+              { name: "TRONIC", color: "gray" },
+              { name: "AURIOL", color: "default" },
+              { name: "ULTIMATE SPEED", color: "blue" },
+              { name: "W5", color: "green" },
+              { name: "AQUAPUR", color: "blue" },
+              { name: "BAUFIX", color: "orange" },
+              { name: "GRILLMEISTER", color: "red" },
+              { name: "TOPMOVE", color: "brown" },
+              { name: "NERF", color: "gray" },
+              { name: "WD-40", color: "green" },
+              { name: "3M", color: "yellow" },
+              { name: "DISNEY STITCH", color: "purple" },
+              { name: "MAX & MILA", color: "pink" },
+              { name: "LIDL", color: "default" },
+              { name: "Egyéb", color: "gray" },
+            ],
+          },
+        };
+      }
       if (!existingProperties["Google Keresés"]) {
         propertiesToUpdate["Google Keresés"] = { url: {} };
       }
-
       if (existingProperties["Garancia időtartama"]) {
         this.warrantyDurationType =
           existingProperties["Garancia időtartama"].type === "select" ? "select" : "number";
@@ -250,14 +303,12 @@ export class NotionSyncClient {
         };
       }
 
-      // Only configure Státusz formula if missing or not yet a formula (preserve user edits)
-      if (!existingProperties["Státusz"] || existingProperties["Státusz"].type !== "formula") {
-        propertiesToUpdate["Státusz"] = {
-          formula: {
-            expression: 'if(!empty(prop("Garanciális ügyintézés")), prop("Garanciális ügyintézés"), if(prop("Visszáru"), "🔄 Visszáru", if(now() > dateEnd(prop("Vásárlás dátuma")), "❌ Lejárt garancia", "🛡️ Aktív garancia")))',
-          },
-        };
-      }
+      // Státusz formula with Formula 2.0 colors and dateAdd calculation
+      propertiesToUpdate["Státusz"] = {
+        formula: {
+          expression: 'if(!empty(prop("Garanciális ügyintézés")), prop("Garanciális ügyintézés").style("purple_background"), if(prop("Visszáru"), "🔄 Visszáru".style("orange_background"), if(now() > dateAdd(prop("Vásárlás dátuma"), prop("Garancia időtartama"), "years"), "❌ Lejárt garancia".style("red_background"), "🛡️ Aktív garancia".style("green_background"))))',
+        },
+      };
 
       if (Object.keys(propertiesToUpdate).length > 0) {
         console.log(
@@ -279,11 +330,14 @@ export class NotionSyncClient {
   }
 
   /**
-   * Checks whether a specific non-food item from a receipt is already recorded in Notion
+   * Checks whether a specific non-food item from a receipt is already recorded in Notion.
+   * When `line` (the raw POS description) is given, only a row with the same stored
+   * receipt line counts as an exact match; all IAN matches are returned for fallback.
    */
   async checkItemExists(
     ticketId: string,
-    ian: string
+    ian: string,
+    line?: string
   ): Promise<NotionItemCheckResult> {
     await this.ensureDatabaseSchema();
 
@@ -305,30 +359,59 @@ export class NotionSyncClient {
         },
       });
 
+      const matches: NotionRowMatch[] = [];
+
       for (const page of response.results) {
         const pageIan = (
           page.properties?.["Cikkszám / IAN"]?.rich_text?.[0]?.plain_text || ""
         ).replace(/^0+/, "");
 
-        if (pageIan === cleanIan || pageIan === rawIan) {
-          const statusVal =
-            page.properties?.["Státusz"]?.formula?.string ||
-            page.properties?.["Státusz"]?.select?.name;
-          const hasPdf = (page.properties?.["Eredeti Nyugta (PDF)"]?.files?.length ?? 0) > 0;
-          const warrantyProp = page.properties?.["Garancia időtartama"];
-          const hasWarrantyDuration =
-            warrantyProp?.number != null || !!warrantyProp?.select?.name;
-          return {
-            exists: true,
-            pageId: page.id,
-            currentStatus: statusVal,
-            hasPdf,
-            hasWarrantyDuration,
-          };
-        }
+        if (pageIan !== cleanIan && pageIan !== rawIan) continue;
+
+        const statusVal =
+          page.properties?.["Státusz"]?.formula?.string ||
+          page.properties?.["Státusz"]?.select?.name;
+        const hasPdf = (page.properties?.["Eredeti Nyugta (PDF)"]?.files?.length ?? 0) > 0;
+        const warrantyProp = page.properties?.["Garancia időtartama"];
+        const hasWarrantyDuration =
+          warrantyProp?.number != null || !!warrantyProp?.select?.name;
+        const currentTitle = page.properties?.["Termék neve"]?.title?.[0]?.plain_text;
+        const hasDateRange = page.properties?.["Vásárlás dátuma"]?.date?.end != null;
+        const currentEmoji = page.icon?.emoji;
+        const rowLine = page.properties?.["Nyugta sor"]?.rich_text?.[0]?.plain_text;
+        const rowBrand = page.properties?.["Márka"]?.select?.name;
+
+        matches.push({
+          pageId: page.id,
+          title: currentTitle,
+          line: rowLine,
+          brand: rowBrand,
+          currentStatus: statusVal,
+          currentEmoji,
+          hasPdf,
+          hasWarrantyDuration,
+          hasDateRange,
+        });
       }
 
-      return { exists: false };
+      const exact = line ? matches.find((m) => m.line === line) : undefined;
+      if (exact) {
+        return {
+          exists: true,
+          pageId: exact.pageId,
+          currentStatus: exact.currentStatus,
+          currentTitle: exact.title,
+          currentEmoji: exact.currentEmoji,
+          currentLine: exact.line,
+          currentBrand: exact.brand,
+          hasPdf: exact.hasPdf,
+          hasWarrantyDuration: exact.hasWarrantyDuration,
+          hasDateRange: exact.hasDateRange,
+          matches,
+        };
+      }
+
+      return { exists: false, matches };
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
       console.warn("Notion duplicate check query warning:", message);
@@ -405,10 +488,23 @@ export class NotionSyncClient {
           },
         ],
       },
+      "Nyugta sor": {
+        rich_text: [
+          {
+            text: {
+              content: item.description || item.cleanName || "",
+            },
+          },
+        ],
+      },
+      "Márka": {
+        select: {
+          name: getProductBrand(enhancedName),
+        },
+      },
       "Vásárlás dátuma": {
         date: {
           start: purchaseDate,
-          end: warranty.expiryDate,
         },
       },
       "Garancia időtartama": this.buildWarrantyDurationProperty(warranty.warrantyYears),
@@ -504,10 +600,23 @@ export class NotionSyncClient {
           },
         ],
       },
+      "Nyugta sor": {
+        rich_text: [
+          {
+            text: {
+              content: item.description || item.cleanName || "",
+            },
+          },
+        ],
+      },
+      "Márka": {
+        select: {
+          name: getProductBrand(enhancedName),
+        },
+      },
       "Vásárlás dátuma": {
         date: {
           start: purchaseDate,
-          end: warranty.expiryDate,
         },
       },
       "Garancia időtartama": this.buildWarrantyDurationProperty(warranty.warrantyYears),
