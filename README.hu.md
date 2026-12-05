@@ -11,6 +11,27 @@
 
 ---
 
+## 📑 Tartalomjegyzék
+
+- [📸 Vizuális Bemutató](#-vizuális-bemutató)
+- [💡 Miért Készült Ez a Projekt?](#-miért-készült-ez-a-projekt)
+- [🗂️ Notion Adatbázis Struktúra](#-notion-adatbázis-struktúra)
+  - [Notion Nézetek](#notion-nézetek)
+  - [Formula 2.0 Dinamikus Státusz Képlete](#formula-20-dinamikus-státusz-képlete)
+- [🚀 Beállítás és Üzembe Helyezés](#-beállítás-és-üzembe-helyezés-enrollment)
+  - [0. Lépés: Publikus Notion sablon duplikálása](#0-lépés-ajánlott-publikus-notion-sablon-duplikálása)
+  - [1. Lépés: Repository letöltése és függőségek telepítése](#1-lépés-repository-letöltése-és-függőségek-telepítése)
+  - [2. Lépés: Lidl Plus Hitelesítés](#2-lépés-lidl-plus-hitelesítés-zero-touch-egyszeri-bejelentkezés)
+  - [3. Lépés: Notion Adatbázis & Integráció Előkészítése](#3-lépés-notion-adatbázis--integráció-előkészítése)
+  - [4. Lépés: Környezeti Változók Beállítása (`.env`)](#4-lépés-környezeti-változók-beállítása-env)
+  - [5. Lépés: Trigger.dev Beállítás és Élesítés](#5-lépés-triggerdev-beállítás-és-élesítés)
+- [🛠️ Parancsok és Segédeszközök](#-parancsok-és-segédeszközök)
+- [🔧 Haladó Beállítások](#-haladó-beállítások)
+- [🛡️ Adatvédelem és Biztonság](#-adatvédelem-és-biztonság)
+- [📄 Licenc](#-licenc)
+
+---
+
 ## 📸 Vizuális Bemutató
 
 ### 1. Notion Garancia & Nyugtanyilvántartó Adatbázis

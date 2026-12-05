@@ -11,6 +11,27 @@
 
 ---
 
+## 📑 Table of Contents
+
+- [📸 Visual Overview](#-visual-overview)
+- [💡 Why This Project?](#-why-this-project)
+- [🗂️ Notion Database Structure](#-notion-database-structure)
+  - [Notion Views](#notion-views)
+  - [Real-Time Formula 2.0 Expression](#real-time-formula-20-expression)
+- [🚀 Setup & Enrollment Guide](#-setup--enrollment-guide)
+  - [Step 0: Duplicate the public Notion template](#step-0-recommended-duplicate-the-public-notion-template)
+  - [Step 1: Clone Repository & Install Dependencies](#step-1-clone-repository--install-dependencies)
+  - [Step 2: Lidl Plus Authentication](#step-2-lidl-plus-authentication-zero-touch-enrollment)
+  - [Step 3: Notion Database & Integration Setup](#step-3-notion-database--integration-setup)
+  - [Step 4: Configure Environment Variables](#step-4-configure-environment-variables)
+  - [Step 5: Trigger.dev Setup & Deployment](#step-5-triggerdev-setup--deployment)
+- [🛠️ CLI Commands & Utilities](#-cli-commands--utilities)
+- [🔧 Advanced Configuration](#-advanced-configuration)
+- [🛡️ Privacy & Security](#-privacy--security)
+- [📄 License](#-license)
+
+---
+
 ## 📸 Visual Overview
 
 ### 1. Notion Warranty & Receipts Database
