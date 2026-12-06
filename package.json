@@ -1,6 +1,6 @@
 {
   "name": "lidl-receipt-warranty-sync",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Automated sync of Lidl Plus non-food purchases to Notion with warranty tracking, thermal receipt PDF generation, and Trigger.dev scheduling",
   "type": "module",
   "scripts": {

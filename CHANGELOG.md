@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/theprob/lidl-receipt-warranty-sync/compare/v1.0.0...v1.1.0) (2026-12-06)
+
+
+### Features
+
+* implement Notion client and automated maintenance scripts for warranty sync ([129be2a](https://github.com/theprob/lidl-receipt-warranty-sync/commit/129be2a787a7dd8f95c765d3d9773dd65c5c0f76))
+
 ## 1.0.0 (2026-12-05)
 
 
