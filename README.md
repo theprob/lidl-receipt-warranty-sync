@@ -1,124 +1,124 @@
-# Lidl Receipt & Warranty Sync 🛡️🧾
+# Lidl Nyugta & Garancia Szinkronizáció 🛡️🧾
 
-> Automated synchronization of **Lidl Plus non-food purchases** to **Notion** with intelligent warranty calculation, 1:1 pixel-perfect thermal POS PDF generation, Code 128 barcodes, and weekly background scheduling powered by **Trigger.dev v3**.
+> Automatikus háttérszinkronizáció a **Lidl Plus nem-élelmiszer vásárlásaiból** a **Notion** rendszerébe intelligens garanciaszámítással, pixel-pontos 1:1 hőpapír POS PDF generálással, Code 128 vonalkódokkal és heti automatikus ütemezéssel a **Trigger.dev v3** motorján.
 
-[![Trigger.dev v3](https://img.shields.io/badge/Trigger.dev-v3%20ready-purple?style=flat-square&logo=trigger.dev)](https://trigger.dev)
-[![Notion API](https://img.shields.io/badge/Notion-API%20Integrated-black?style=flat-square&logo=notion)](https://developers.notion.com)
+[![Trigger.dev v3](https://img.shields.io/badge/Trigger.dev-v3%20felkészített-purple?style=flat-square&logo=trigger.dev)](https://trigger.dev)
+[![Notion API](https://img.shields.io/badge/Notion-API%20Integráció-black?style=flat-square&logo=notion)](https://developers.notion.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
 
-🌐 **Languages:** **English** • [Magyar (Hungarian)](README.hu.md)
+🌐 **Elérhető nyelvek:** **Magyar** • [English](README.en.md)
 
 ---
 
-## 📑 Table of Contents
+## 📑 Tartalomjegyzék
 
-- [📸 Visual Overview](#-visual-overview)
-- [💡 Why This Project?](#-why-this-project)
-- [🗂️ Notion Database Structure](#-notion-database-structure)
-  - [Notion Views](#notion-views)
-  - [Real-Time Formula 2.0 Expression](#real-time-formula-20-expression)
-- [🚀 Setup & Enrollment Guide](#-setup--enrollment-guide)
-  - [Step 0: Duplicate the public Notion template](#step-0-recommended-duplicate-the-public-notion-template)
-  - [Step 1: Clone Repository & Install Dependencies](#step-1-clone-repository--install-dependencies)
-  - [Step 2: Lidl Plus Authentication](#step-2-lidl-plus-authentication-zero-touch-enrollment)
-  - [Step 3: Notion Database & Integration Setup](#step-3-notion-database--integration-setup)
-  - [Step 4: Configure Environment Variables](#step-4-configure-environment-variables)
-  - [Step 5: Trigger.dev Setup & Deployment](#step-5-triggerdev-setup--deployment)
-- [🛠️ CLI Commands & Utilities](#-cli-commands--utilities)
-- [🔧 Advanced Configuration](#-advanced-configuration)
-- [🛡️ Privacy & Security](#-privacy--security)
-- [📄 License](#-license)
+- [📸 Vizuális Bemutató](#-vizuális-bemutató)
+- [💡 Miért Készült Ez a Projekt?](#-miért-készült-ez-a-projekt)
+- [🗂️ Notion Adatbázis Struktúra](#-notion-adatbázis-struktúra)
+  - [Notion Nézetek](#notion-nézetek)
+  - [Formula 2.0 Dinamikus Státusz Képlete](#formula-20-dinamikus-státusz-képlete)
+- [🚀 Beállítás és Üzembe Helyezés](#-beállítás-és-üzembe-helyezés-enrollment)
+  - [0. Lépés: Publikus Notion sablon duplikálása](#0-lépés-ajánlott-publikus-notion-sablon-duplikálása)
+  - [1. Lépés: Repository letöltése és függőségek telepítése](#1-lépés-repository-letöltése-és-függőségek-telepítése)
+  - [2. Lépés: Lidl Plus Hitelesítés](#2-lépés-lidl-plus-hitelesítés-zero-touch-egyszeri-bejelentkezés)
+  - [3. Lépés: Notion Adatbázis & Integráció Előkészítése](#3-lépés-notion-adatbázis--integráció-előkészítése)
+  - [4. Lépés: Környezeti Változók Beállítása (`.env`)](#4-lépés-környezeti-változók-beállítása-env)
+  - [5. Lépés: Trigger.dev Beállítás és Élesítés](#5-lépés-triggerdev-beállítás-és-élesítés)
+- [🛠️ Parancsok és Segédeszközök](#-parancsok-és-segédeszközök)
+- [🔧 Haladó Beállítások](#-haladó-beállítások)
+- [🛡️ Adatvédelem és Biztonság](#-adatvédelem-és-biztonság)
+- [📄 Licenc](#-licenc)
 
 ---
 
-## 📸 Visual Overview
+## 📸 Vizuális Bemutató
 
-### 1. Notion Warranty & Receipts Database
-Every non-food item is captured as a clean, structured database row featuring dynamic real-time status badges, brand tags, a single purchase date, and direct PDF receipts:
+### 1. Notion Garancia & Nyugtanyilvántartó Adatbázis
+Minden nem-élelmiszer tartós fogyasztási cikk tiszta, strukturált adatbázis-sorként kerül mentésre valós idejű dinamikus státuszjelvényekkel, márkacímkékkel, egyetlen vásárlási dátummal és közvetlenül csatolt elektronikus nyugtamásolattal:
 
-<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Notion Database Preview — Minden termék view" width="100%" />
+<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Notion Adatbázis Előnézet — Minden termék nézet" width="100%" />
 
-### 2. Authentic 1:1 Thermal POS PDF Receipts
-A headless Chromium engine generates thermal 80 mm POS receipts matching authentic store register prints, complete with Code 128 barcodes and return receipts:
+### 2. Eredeti 1:1 Hőpapír POS PDF Nyugták
+A beépített láthatatlan Chromium böngészőmotor a nyers bizonylatból egy az egyben megegyező, 80 mm-es hőpapír méretű elektronikus PDF nyugtát állít elő, hivatalos Code 128 vonalkóddal és visszáru bizonylatokkal:
 
 <p align="center">
-  <img src="assets/receipt-pdf-preview.png" alt="Lidl 1:1 Thermal POS Receipt Preview" width="340" />
+  <img src="assets/receipt-pdf-preview.png" alt="Lidl 1:1 Hőpapír POS Nyugta Előnézet" width="340" />
 </p>
 
-### 3. Architecture & Sync Workflow
+### 3. Rendszerarchitektúra és Szinkronizációs Folyamat
 
-<img src="assets/architecture-workflow.svg" alt="Architecture & Sync Workflow" width="100%" />
-
----
-
-## 💡 Why This Project?
-
-Lidl Plus stores electronic receipts for all your grocery and non-food purchases. However, when purchasing consumer goods with extended manufacturer warranties (*Parkside power tools, Livarno Home lighting, Silvercrest kitchen appliances, Crivit sports equipment*):
-- 📄 **Thermal receipts fade away** or get misplaced over 3 to 5 years.
-- 🔍 Searching for a 4-year-old receipt inside the Lidl Plus mobile app during a warranty service claim is slow and cumbersome.
-- 📆 Tracking when a tool's 3-year or 5-year warranty expires requires manual spreadsheets.
-
-**Lidl Receipt & Warranty Sync** solves this end-to-end:
-1. **Intelligent Non-Food Filtering**: Automatically discards grocery items and isolates durable non-food goods using official 6–7 digit **IAN product codes** and VAT tax classifications.
-2. **Product Name Resolution**: Normalizes cryptic cash register abbreviations into readable, branded product titles (*e.g., "PABSP 20-LI C3" → "PARKSIDE PERFORMANCE Akkus sarokcsiszoló"*).
-3. **Smart Warranty Calculation**:
-   - **5-Year Warranty**: Automatically assigned to *Parkside Performance* (black series) tools and premium machinery.
-   - **3-Year Warranty**: Standard warranty assigned to consumer non-food items.
-4. **1:1 Pixel-Perfect POS PDF Generation**: Uses headless Chromium to print authentic 80 mm thermal receipts featuring scannable **Code 128 barcodes** and return receipt slips.
-5. **Direct Notion Native Cloud Upload**: Automatically uploads generated PDFs directly to Notion's AWS S3 storage via the official Notion File Upload API—no third-party cloud buckets required.
-6. **Notion Formula 2.0 Live Status**: Computes dynamic warranty statuses in real-time (`🛡️ Aktív garancia`, `❌ Lejárt garancia`, `🔄 Visszáru`) while respecting manual management overrides (`🔧 Garanciális csere`, `💰 Garanciában visszatérített`, `📦 Eladva`, `🗑️ Selejtezve`).
-7. **Zero Duplicate Guarantee**: Ensures receipts and items already present in your Notion database are skipped or updated without duplicates.
+<img src="assets/architecture-workflow.svg" alt="Rendszerarchitektúra és Szinkronizációs Folyamat" width="100%" />
 
 ---
 
-## 🗂️ Notion Database Structure
+## 💡 Miért Készült Ez a Projekt?
 
-The integration operates strictly column-based (leaving page bodies clean):
+A Lidl Plus mobilalkalmazás tárolja a digitális vásárlási nyugtákat. Amikor azonban tartós nem-élelmiszer cikkeket vásárolunk kiterjesztett gyártói garanciával (*Parkside szerszámgépek, Livarno Home világítás, Silvercrest konyhai gépek, Crivit sportfelszerelések*):
+- 📄 **A papírblokkok 3-5 év alatt elhalványulnak**, olvashatatlanná válnak vagy elvesznek.
+- 🔍 Egy 4 évvel ezelőtti blokk visszakeresése a Lidl Plus alkalmazás görgetős felületén egy garanciális ügyintézés során rendkívül körülményes.
+- 📆 Annak manuális nyilvántartása, hogy pontosan mikor jár le egy gép 3 vagy 5 éves jótállása, időigényes táblázatkezelést követelne meg.
 
-| Property Name | Property Type | Description |
+A **Lidl Nyugta & Garancia Szinkronizáció** ezt a problémát teljesen automatizálja:
+1. **Intelligens Termékszűrés**: 100%-os pontossággal kiszűri az élelmiszereket, és a hivatalos 6–7 számjegyű **IAN cikkszám** és 27%-os ÁFA kulcs alapján kizárólag a tartós fogyasztási cikkeket menti el.
+2. **Emberi Terméknév Feloldás**: A pénztári rövidítéseket és kódokat (*pl. "PABSP 20-LI C3"*) magyar, emberileg olvasható márkanévvé alakítja (*"PARKSIDE PERFORMANCE Akkus sarokcsiszoló"*).
+3. **Automatikus Garanciaszámítás**:
+   - **5 év garancia**: *Parkside Performance* (fekete prémium széria) gépeknél automatikusan beállításra kerül.
+   - **3 év garancia**: Standard nem-élelmiszer tartós fogyasztási cikkeknél.
+4. **1:1 Headless Chromium PDF generálás**: A nyers bizonylati HTML-ből pixel-pontos, 80 mm-es hőpapír méretű, beolvasható **Code 128 vonalkóddal** ellátott PDF-et generál.
+5. **Közvetlen Notion AWS S3 Feltöltés**: A generált PDF dokumentumot közvetlenül a Notion natív felhőtárhelyére tölti fel a hivatalos Notion File Upload API-n keresztül – nincs szükség külön külső tárhelyre vagy S3 előfizetésre.
+6. **Notion Formula 2.0 Valós Idejű Státusz**: Dinamikus státuszt számol a Notion felületén (`🛡️ Aktív garancia`, `❌ Lejárt garancia`, `🔄 Visszáru`), miközben támogatja a kézi ügyintézési állapotokat is (`🔧 Garanciális csere`, `💰 Garanciában visszatérített`, `📦 Eladva`, `🗑️ Selejtezve`).
+7. **Duplikációmentes Működés**: Biztosítja, hogy a korábban már rögzített nyugták és tételek ne duplázódjanak meg.
+
+---
+
+## 🗂️ Notion Adatbázis Struktúra
+
+A rendszer szigorúan oszlop-alapú nyilvántartást valósít meg (az oldalak törzse tiszta marad):
+
+| Oszlop neve | Típus | Leírás |
 | :--- | :--- | :--- |
-| **Termék neve** | `Title` | Resolved and formatted brand product name |
-| **Márka** | `Select` | Private-label brand resolved from the product name (PARKSIDE, LIVARNO, SILVERCREST, …); filterable |
-| **Státusz** | `Formula` | Dynamic real-time warranty status calculated via Formula 2.0 |
-| **Cikkszám / IAN** | `Rich Text` | Official 6–7 digit Lidl IAN article number |
-| **Garancia időtartama** | `Number` | Warranty length in years (`3` or `5`) |
-| **Vásárlás dátuma** | `Date` | Single purchase date (warranty expiry is computed by the `Státusz` formula) |
-| **Vételár** | `Number` (HUF) | Gross purchase price of the item |
-| **Nyugta végösszeg** | `Number` (HUF) | Total gross receipt purchase amount |
-| **Üzlet** | `Select` | Clean formatted store name (e.g. *Lidl - Biatorbágy, Budaörsi út 4.*) |
-| **Üzlet címe & Térkép** | `URL` | Direct Google Maps search link to the store |
-| **Eredeti Nyugta (PDF)** | `Files` | Direct Notion attachment containing the 1:1 thermal POS PDF |
-| **Nyugta azonosító** | `Rich Text` | Unique 23-digit electronic Lidl receipt ID |
-| **Nyugta sor** | `Rich Text` | Internal raw POS line used as dedupe key for same-IAN multi-line receipts (hidden in views) |
-| **Google Keresés** | `URL` | Direct search link for user manuals and replacement parts |
-| **Visszáru** | `Checkbox` | Automatically checked if item was returned/refunded |
-| **Garanciális ügyintézés** | `Select` | Manual lifecycle tag (Replacement, Refunded, Sold, Scrapped) |
+| **Termék neve** | `Title` | Feloldott, formázott teljes magyar terméknév |
+| **Márka** | `Select` | A terméknévből feloldott sajátmárka (PARKSIDE, LIVARNO, SILVERCREST, …); szűrhető |
+| **Státusz** | `Formula` | Valós idejű dinamikus státusz Formula 2.0 képlettel |
+| **Cikkszám / IAN** | `Rich Text` | Hivatalos 6–7 számjegyű Lidl IAN termékkód |
+| **Garancia időtartama** | `Number` | Garancia időtartama években (`3` vagy `5`) |
+| **Vásárlás dátuma** | `Date` | Egyetlen vásárlási dátum (a garancia lejáratát a `Státusz` képlet számolja) |
+| **Vételár** | `Number` (Ft) | A termék bruttó egységára |
+| **Nyugta végösszeg** | `Number` (Ft) | A teljes vásárlási bizonylat végösszege |
+| **Üzlet** | `Select` | Formázott bolt elnevezés (pl. *Lidl - Biatorbágy, Budaörsi út 4.*) |
+| **Üzlet címe & Térkép** | `URL` | Közvetlen Google Maps keresési hivatkozás |
+| **Eredeti Nyugta (PDF)** | `Files` | Közvetlen Notion csatolmány az 1:1 elektronikus nyugtamásolattal |
+| **Nyugta azonosító** | `Rich Text` | Egyedi 23 jegyű hivatalos elektronikus bizonylatszám |
+| **Nyugta sor** | `Rich Text` | Belső, nyers POS-sor az azonos IAN-ű több soros nyugták dedupe kulcsához (nézetekben rejtve) |
+| **Google Keresés** | `URL` | Közvetlen link használati útmutatók és pótalkatrészek kereséséhez |
+| **Visszáru** | `Checkbox` | Automatikusan bepipálódik, ha a terméket visszavitték/jóváírták |
+| **Garanciális ügyintézés** | `Select` | Kézi ügyintézési állapot (Csere, Visszatérítve, Eladva, Selejtezve) |
 
-### Notion Views
+### Notion Nézetek
 
-**Minden termék (Table)** — default tab with every record (329 rows), sorted by purchase date (newest first). The colored `Márka` column identifies the private label; the quick filter chip filters by brand.
+**Minden termék (Table)** — alapértelmezett fül az összes rekorddal (329 sor), vásárlás dátuma szerint csökkenő sorrendben. A színes `Márka` oszlop mutatja a sajátmárkát; a gyorsszűrő chippel márkára szűrhető.
 
-<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Minden termék table view" width="100%" />
+<img src="assets/notion-views/notion-minden_termek.jpeg" alt="Minden termék táblanézet" width="100%" />
 
-**Aktív garanciák** — filtered view (`Státusz` contains `Aktív`), showing only items whose warranty is still valid; expired units and returns are excluded.
+**Aktív garanciák** — szűrt nézet (`Státusz` tartalmazza: `Aktív`), csak az érvényes garanciájú tételekkel; a lejárt és visszáruzott sorok kimaradnak.
 
-<img src="assets/notion-views/notion-aktiv_garanciak.jpeg" alt="Aktív garanciák view" width="100%" />
+<img src="assets/notion-views/notion-aktiv_garanciak.jpeg" alt="Aktív garanciák nézet" width="100%" />
 
-**Naptár nézet** — purchases placed on a calendar by `Vásárlás dátuma`, useful for spotting which month a warranty item was bought in.
+**Naptár nézet** — a vásárlások a `Vásárlás dátuma` szerinti naptárban, hónap szerinti áttekintéshez.
 
-<img src="assets/notion-views/notion-naptar.jpeg" alt="Calendar view" width="100%" />
+<img src="assets/notion-views/notion-naptar.jpeg" alt="Naptár nézet" width="100%" />
 
-**Visszáruk** — filtered to rows where `Visszáru` is checked, i.e. returned or refunded items.
+**Visszáruk** — csak a bejelölt `Visszáru` sorok, azaz a visszavitt/jóváírt tételek.
 
-<img src="assets/notion-views/notion-visszaruk.jpeg" alt="Visszáruk view" width="100%" />
+<img src="assets/notion-views/notion-visszaruk.jpeg" alt="Visszáruk nézet" width="100%" />
 
-**Részletek (page)** — a single record's properties (`Nyugta sor` is the hidden dedupe key). The receipt number and the PDF filename are fully redacted in this screenshot for privacy.
+**Részletek (oldal)** — egy rekord property-panelje (`Nyugta sor` a rejtett dedupe kulcs). A nyugtaszám és a PDF fájlnév ezen a képen adatvédelem miatt teljesen ki van takarva.
 
-<img src="assets/notion-views/notion-reszletek.jpeg" alt="Record details" width="100%" />
+<img src="assets/notion-views/notion-reszletek.jpeg" alt="Rekord részletei" width="100%" />
 
-### Real-Time Formula 2.0 Expression
-The `Státusz` column is automatically configured with this Notion Formula:
+### Formula 2.0 Dinamikus Státusz Képlete
+A rendszer automatikusan beállítja a `Státusz` mezőben az alábbi hivatalos Notion képletet:
 ```javascript
 if(
   !empty(prop("Garanciális ügyintézés")),
@@ -137,27 +137,27 @@ if(
 
 ---
 
-## 🚀 Setup & Enrollment Guide
+## 🚀 Beállítás és Üzembe Helyezés (Enrollment)
 
-Follow these three steps to enroll your Lidl Plus account, Notion database, and Trigger.dev scheduler.
+Az alábbi lépések végrehajtásával csatlakoztathatod a Lidl Plus fiókodat, a Notion felületedet és a Trigger.dev ütemezőt.
 
-### Step 0 (recommended): Duplicate the public Notion template
+### 0. Lépés (ajánlott): Publikus Notion sablon duplikálása
 
-Start from the ready-made, empty template page — it contains **both language versions** with columns, select options, the Formula 2.0 status and all four views already configured:
+Kezdd a kész, üres sablon oldallal — **mindkét nyelvi verziót** tartalmazza, az oszlopok, select-opciók, a Formula 2.0 státusz és mind a négy nézet már be van állítva:
 
 **[Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80)**
 
-- **EN — Lidl Non-Food Warranty & Receipts (Template)** — English property names and status labels.
-- **HU — Lidl Non-Food Garanciák & Nyugták (Template)** — Hungarian property names and status labels.
+- **EN — Lidl Non-Food Warranty & Receipts (Template)** — angol property-nevek és státusz-szövegek.
+- **HU — Lidl Non-Food Garanciák & Nyugták (Template)** — magyar property-nevek és státusz-szövegek.
 
-1. Open the link and click the **Duplicate** icon in the top-right (Notion asks you to log in first, then copies the page into your workspace). Keep the database matching your language and delete the other one.
-2. Create a Notion **internal integration** (notion.so/profile/integrations), copy its token, and enable Read/Insert/Update content.
-3. On the kept database: `...` → **Connections** → add your integration.
-4. Copy the 32-character database ID from the database URL and set it as `NOTION_DATABASE_ID` in `.env`, with the token as `NOTION_API_KEY`.
+1. Nyisd meg a linket, és kattints a jobb felső **Duplicate** ikonra (a Notion előbb bejelentkezést kér, majd a saját workspace-edbe másolja az oldalt). Tartsd meg a nyelvednek megfelelő adatbázist, a másikat törölheted.
+2. Hozz létre egy Notion **internal integration**-t (notion.so/profile/integrations), másold ki a tokent, és engedélyezd a Read/Insert/Update content jogokat.
+3. A megtartott adatbázison: `...` → **Connections** → integráció hozzáadása.
+4. Másold ki a 32 karakteres adatbázis-ID-t az URL-ből, és írd be `.env`-be `NOTION_DATABASE_ID` néven; a tokent `NOTION_API_KEY` néven.
 
-The first sync run verifies the schema; you do **not** need to create any columns, formulas or views by hand. The client auto-detects whether the database uses English or Hungarian property names; `NOTION_SCHEMA_LANG=en|hu` is only needed to force a language. If you skip the template, the code provisions the schema itself, but the view tabs must be created manually.
+Az első szinkron ellenőrzi a sémát; oszlopot, formulát vagy nézetet **nem** kell kézzel létrehoznod. A kliens a property-nevekből automatikusan felismeri az angol vagy magyar sémát; `NOTION_SCHEMA_LANG=en|hu` csak kényszerítéshez kell. Sablon nélkül a kód ugyan létrehozza a sémát, de a nézet-füleket kézzel kell beállítani.
 
-### Step 1: Clone Repository & Install Dependencies
+### 1. Lépés: Repository letöltése és függőségek telepítése
 
 ```bash
 git clone https://github.com/theprob/lidl-receipt-warranty-sync.git
@@ -167,158 +167,157 @@ npm install
 
 ---
 
-### Step 2: Lidl Plus Authentication (Zero-Touch Enrollment)
+### 2. Lépés: Lidl Plus Hitelesítés (Zero-Touch Egyszeri Bejelentkezés)
 
-The authentication process utilizes the official Lidl Plus OAuth 2.0 PKCE flow to generate an evergreen `LIDL_REFRESH_TOKEN`.
+A lekérdező a hivatalos Lidl Plus OAuth 2.0 PKCE hitelesítési folyamatot használja, amely egy le nem járó `LIDL_REFRESH_TOKEN`-t biztosít.
 
-1. Run the zero-touch authentication helper:
+1. Indítsd el az automatikus bejelentkező parancsot:
    ```bash
    npm run auth
    ```
-2. **Zero-Touch Automated Browser**:
-   - A clean Microsoft Edge or Google Chrome window opens automatically to the official Lidl Plus login page.
-   - Simply sign in using your Lidl account (passwords, Google sign-in, etc. work seamlessly).
-   - Upon successful login, the script automatically intercepts the OAuth callback redirect, extracts the authorization code, retrieves your refresh token, and saves it to `.env`.
-   - The browser window closes automatically upon completion—**no DevTools, F12, or manual URL copying required!**
-3. *(Optional) Headless / Manual Mode*:
-   - If running on a headless Linux server without a GUI, run `npm run auth -- --manual`.
-   - The CLI will print the URL for manual browser login and prompt you to paste the redirect URL.
+2. **Automatikus böngészős bejelentkezés (Zero-Touch)**:
+   - Automatikusan megnyílik egy tiszta Microsoft Edge vagy Google Chrome ablak a hivatalos Lidl Plus belépési oldallal.
+   - Jelentkezz be a Lidl fiókodba (jelszóval vagy Google belépéssel).
+   - A sikeres belépést követően a script **automatikusan elkapja a visszairányítási kódot**, beváltja azt a refresh tokenre, elmenti a `.env` fájlba, és magától bezárja a böngészőablakot.
+   - **Nem szükséges sem az F12 DevTools használata, sem URL-ek manuális másolgatása!**
+3. *(Opcionális) Manuális mód terminálban*:
+   - Fej nélküli Linux szervereken vagy ha manuálisan szeretnél belépni: `npm run auth -- --manual`.
+   - A terminál kiírja a belépési linket, és bekéri a visszairányítási URL-t.
 
-> 💡 **Multi-country support:** By default, authentication connects to `HU` (`hu-HU`). **Note:** This project has only been tested with Hungarian Lidl Plus (`lidl.hu`). While other European countries may work by setting `LIDL_COUNTRY` and `LIDL_LANGUAGE` in `.env` before running `npm run auth`, code modifications (e.g., `baseUrl` in `src/lib/lidl-client.ts` and receipt/product parsing) may be required.
+> 💡 **Többországos támogatás:** Alapértelmezetten Magyarország (`HU` / `hu-HU`) van beállítva. **Fontos:** A projekt eddig kizárólag a magyar Lidl Plus-szal (`lidl.hu`) volt tesztelve. Más európai országokkal is működhet a `LIDL_COUNTRY` és `LIDL_LANGUAGE` értékek `.env`-beli beállításával az `auth` előtt, de potenciálisan módosítani kell hozzá a kódot (pl. a `baseUrl`-t a `src/lib/lidl-client.ts`-ben és a nyugta-/terméknév-feldolgozást).
 
 ---
 
-### Step 3: Notion Database & Integration Setup
+### 3. Lépés: Notion Adatbázis & Integráció Előkészítése
 
-1. **Create an Internal Notion Integration**:
-   - Go to [Notion Integrations Portal](https://www.notion.so/profile/integrations).
-   - Click **+ New integration**.
-   - Name it `Lidl Warranty Sync`, select your workspace, and ensure **Read content**, **Update content**, and **Insert content** permissions are granted.
-   - Copy the generated **Internal Integration Secret** (`ntn_...` or `secret_...`).
-2. **Duplicate the Template (recommended) or Create a Database**:
-   - **Recommended:** duplicate the public [Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80) as described in Step 0 — it already contains all columns, select options, the Formula 2.0 status and the four views.
-   - If you prefer a blank database instead: create a new empty full-page database in your workspace and name it `Lidl Non-Food Garanciák & Nyugták`.
-   - *Note:* Columns, select options and the Formula 2.0 status are provisioned automatically on the first sync run. The four view tabs are only included when you start from the template.
-3. **Share the Database with your Integration**:
-   - Open your Notion database in the browser or app.
-   - Click the `...` menu in the top right corner.
-   - Scroll down to **Connections** (or **Connect to**).
-   - Search for and select your integration (`Lidl Warranty Sync`).
-4. **Copy Database ID**:
-   - Look at your database URL:
+1. **Notion Belső Integráció létrehozása**:
+   - Nyisd meg a [Notion Integrációs Portált](https://www.notion.so/profile/integrations).
+   - Kattints a **+ New integration** gombra.
+   - Adj neki egy tetszőleges nevet (pl. `Lidl Warranty Sync`), válaszd ki a munkaterületet, és ellenőrizd, hogy a **Read content**, **Update content**, és **Insert content** jogok aktívak-e.
+   - Másold ki a kapott **Internal Integration Secret** kulcsot (`ntn_...` vagy `secret_...`).
+2. **Sablon duplikálása (ajánlott) vagy adatbázis létrehozása**:
+   - **Ajánlott:** duplikáld a publikus [Lidl bizonylat store (Template)](https://moored-crush-933.notion.site/Lidl-bizonylat-store-Template-42d121a49c27805f9c0ee4607dac5f80) oldalt a 0. lépés szerint — ebben már minden oszlop, select-opció, a Formula 2.0 státusz és a négy nézet benne van.
+   - Ha mégis üres adatbázist szeretnél: hozz létre egy új üres teljes oldalas adatbázist, és nevezd el `Lidl Non-Food Garanciák & Nyugták` néven.
+   - *Megjegyzés:* Az oszlopokat, select-opciókat és a Formula 2.0 státuszt az első szinkron automatikusan létrehozza. A négy nézet-fül csak akkor jön létre, ha sablonból indulsz.
+3. **Adatbázis megosztása az Integrációval**:
+   - Nyisd meg az imént létrehozott adatbázis oldalát a böngészőben vagy a Notion alkalmazásban.
+   - Kattints a jobb felső sarokban található `...` (három pont) menüre.
+   - Görgess le a **Connections** (Kapcsolatok) vagy **Connect to** opcióhoz.
+   - Keresd meg és válaszd ki a létrehozott integrációdat (`Lidl Warranty Sync`).
+4. **Database ID kimásolása**:
+   - Nézd meg az adatbázis URL-jét a böngésző címsorában:
      ```text
-     https://www.notion.so/myworkspace/a1b2c3d4e5f6789012345678abcdef01?v=123...
+     https://www.notion.so/munkaterulet/a1b2c3d4e5f6789012345678abcdef01?v=123...
      ```
-   - The 32-character string between the workspace name and the `?` query mark is your **Database ID** (`a1b2c3d4e5f6789012345678abcdef01`).
+   - A munkaterület neve utáni és a `?` előtti 32 karakteres azonosító a te **Database ID**-d (`a1b2c3d4e5f6789012345678abcdef01`).
 
 ---
 
-### Step 4: Configure Environment Variables
+### 4. Lépés: Környezeti Változók Beállítása (`.env`)
 
-Create your `.env` file by copying `.env.example`:
+Másold le a mellékelt `.env.example` mintát:
 
 ```bash
 cp .env.example .env
 ```
 
-Populate the values in `.env`:
+Töltsd ki a hiányzó értékeket:
 
 ```env
-# Trigger.dev Credentials
+# Trigger.dev Hitelesítő adatok
 TRIGGER_SECRET_KEY="tr_dev_xxxxxxxxxxxxxxxxxxxxxx"
 TRIGGER_PROJECT_REF="proj_your_project_id"
 
-# Lidl Plus Authentication (Auto-populated by npm run auth)
+# Lidl Plus Hitelesítés (Az npm run auth automatikusan feltölti)
 LIDL_REFRESH_TOKEN="8D4A3E..."
 LIDL_COUNTRY="HU"
 LIDL_LANGUAGE="hu-HU"
 
-# Notion Integration
+# Notion Integráció
 NOTION_API_KEY="ntn_xxxxxxxxxxxxxxxxxxxxxxxxxx"
 NOTION_DATABASE_ID="a1b2c3d4e5f6789012345678abcdef01"
-# Schema language: "hu" (Hungarian template) or "en" (English template)
-# Auto-detected from property names when omitted; set explicitly for a blank database.
+# Séma nyelve: "hu" (magyar sablon) vagy "en" (angol sablon)
+# Kihagyva a property-nevekből automatikusan felismeri; üres adatbázisnál add meg.
 NOTION_SCHEMA_LANG="hu"
 ```
 
 ---
 
-### Step 5: Trigger.dev Setup & Deployment
+### 5. Lépés: Trigger.dev Beállítás és Élesítés
 
-1. **Create a Trigger.dev Account & Project**:
-   - Sign up at [cloud.trigger.dev](https://cloud.trigger.dev).
-   - Create a new project named `lidl-receipt-sync`.
-   - Note your project ref (`proj_...`) from **Project Settings** → **General** / **API Keys**. *(You only need to copy `TRIGGER_SECRET_KEY` into your local `.env` if you plan to run `npm run dev` or `npm run deploy` from your machine — it is not required for cloud GitHub Integration builds.)*
-2. *(Optional)* **Test Locally with Trigger.dev Dev Mode**:
-   - Only needed if you want to test runs from your local machine before deploying:
+1. **Trigger.dev fiók és projekt létrehozása**:
+   - Regisztrálj a [cloud.trigger.dev](https://cloud.trigger.dev) oldalon.
+   - Hozz létre egy új projektet (pl. `lidl-receipt-sync`).
+   - Jegyezd fel a projekt azonosítódat (`proj_...`) a **Project Settings** → **General** / **API Keys** oldalról. *(A `TRIGGER_SECRET_KEY`-t csak akkor kell a helyi `.env` fájlba bemásolnod, ha a saját gépedről szeretnél `npm run dev`-et vagy `npm run deploy`-t futtatni — felhős GitHub Integration buildhez nem szükséges.)*
+2. *(Opcionális)* **Helyi tesztelés fejlesztői módban**:
+   - Csak akkor szükséges, ha élesítés előtt a saját gépedről szeretnél tesztfuttatást indítani:
    ```bash
    npm run dev
    ```
-   - Open the local dashboard link displayed in your terminal and trigger `lidl-receipts-sync` manually with `{"maxPages": 1, "dryRun": true}`.
-3. **Deploy to Trigger.dev Cloud** *(choose one)*:
-   - **Option A — Automatic Git CI/CD (recommended)**:
-     - In your Trigger.dev project **Settings**, click **Install GitHub app** and connect your repository.
-     - Set `main` as your **Production** tracking branch (and optionally map a `development`/`staging` branch to **Staging**, or enable **Preview** deployments for Pull Requests). Every push or merge deploys automatically.
-   - **Option B — Manual CLI Deploy**:
+   - Nyisd meg a terminálban kapott helyi műszerfal linket, és indítsd el a `lidl-receipts-sync` feladatot teszt payloaddal (`{"maxPages": 1, "dryRun": true}`).
+3. **Élesítés a Trigger.dev Cloud környezetbe** *(válassz egyet)*:
+   - **A opció — Automatikus Git CI/CD (ajánlott)**:
+     - A Trigger.dev projekted **Settings** oldalán kattints az **Install GitHub app** gombra, és kösd be a repository-t.
+     - Állítsd be a `main` ágat **Production** követett ágnak (opcionálisan a `development`/`staging` ágat **Staging**-nek, vagy kapcsold be a **Preview** deployt a Pull Requestekhez). Innentől minden push/merge automatikusan deployol.
+   - **B opció — Manuális CLI deploy**:
      ```bash
      npm run deploy
      ```
-4. **Configure Cloud Environment Variables (Step-by-Step)**:
-   - Open your project in the [Trigger.dev Cloud Dashboard](https://cloud.trigger.dev) and select **Environment Variables** from the left sidebar.
-   - Click **New Environment Variable** (or **Import from .env**) and select the target environment (**Production**; also add them to **Staging** or **Preview** if you use branch/PR deployments).
-   - Add each variable from your local `.env` file:
-     - `TRIGGER_PROJECT_REF` — Your `proj_...` project ID from **Project Settings** → **General** / **API Keys** (required for cloud GitHub Integration builds because `trigger.config.ts` reads `process.env.TRIGGER_PROJECT_REF`).
-     - `LIDL_REFRESH_TOKEN` — The refresh token generated by `npm run auth` in Step 2.
-     - `NOTION_API_KEY` — Your Notion Internal Integration Secret (`ntn_...` or `secret_...`) from Step 3.
-     - `NOTION_DATABASE_ID` — Your 32-character Notion database ID from Step 3.
-     - `NOTION_SCHEMA_LANG` *(optional)* — Set to `"en"` or `"hu"` only if you want to force a schema language; otherwise it is auto-detected from your database.
-   - Save the variables before triggering or deploying a cloud run.
-5. **Scheduled Execution**:
-   - The task `weekly-lidl-receipts-schedule` will now automatically run every Monday at 08:00 AM UTC (`cron: 0 8 * * 1`), keeping your Notion warranty records continuously synchronized!
+4. **Felhős Környezeti Változók beállítása (lépésről lépésre)**:
+   - Nyisd meg a projektedet a [Trigger.dev Cloud Dashboardon](https://cloud.trigger.dev), majd a bal oldali menüben válaszd az **Environment Variables** menüpontot.
+   - Kattints a **New Environment Variable** (vagy **Import from .env**) gombra, és válaszd ki a célkörnyezetet (**Production**; ha használsz branch/PR alapú deployt, akkor a **Staging** / **Preview** környezetekhez is add hozzá).
+   - Vedd fel az alábbi változókat a helyi `.env` fájlodból:
+     - `TRIGGER_PROJECT_REF` — A `proj_...` projekt azonosítód a **Project Settings** → **General** / **API Keys** oldalról (felhős GitHub Integration buildhez szükséges, mert a `trigger.config.ts` a `process.env.TRIGGER_PROJECT_REF`-et olvassa).
+     - `LIDL_REFRESH_TOKEN` — A 2. lépésben az `npm run auth` által generált refresh token.
+     - `NOTION_API_KEY` — A 3. lépésben létrehozott Notion Internal Integration Secret (`ntn_...` vagy `secret_...`).
+     - `NOTION_DATABASE_ID` — A 3. lépésben kimásolt 32 karakteres Notion adatbázis-ID.
+     - `NOTION_SCHEMA_LANG` *(opcionális)* — Csak akkor add meg (`"en"` vagy `"hu"`), ha kézzel szeretnéd kényszeríteni a séma nyelvét; különben automatikusan felismeri az adatbázisból.
+   - Mentsd el a változókat a felhős futtatás vagy deploy előtt.
+5. **Automatikus ütemezés**:
+   - A `weekly-lidl-receipts-schedule` nevű ütemezett feladat mostantól minden hétfőn reggel 08:00 UTC időpontban (`cron: 0 8 * * 1`) automatikusan lefut, folyamatosan naprakészen tartva a Notion garancianyilvántartásodat!
 
 ---
 
-## 🛠️ CLI Commands & Utilities
+## 🛠️ Parancsok és Segédeszközök
 
-| Command | Description |
+| Parancs | Leírás |
 | :--- | :--- |
-| `npm run auth` | Interactive OAuth PKCE login helper to obtain and save `LIDL_REFRESH_TOKEN`. |
-| `npm run sync` | Manually synchronizes the latest receipts (top 2 pages) to Notion. |
-| `npm run backfill` | Exhaustive historical sync: scans every page of your Lidl Plus history and imports all lifetime non-food purchases. |
-| `npm run clean` | Scans Notion and archives duplicate rows based on receipt ID and IAN. |
-| `npm run reset` | Archives all current rows in the Notion DB and performs a fresh sync of the last 10 receipts. |
-| `npm run dev` | Runs the local Trigger.dev v3 development server and telemetry. |
-| `npm run deploy` | Deploys tasks and the weekly cron schedule to Trigger.dev Cloud. |
-| `npm run build` | Compiles TypeScript and validates types. |
+| `npm run auth` | Interaktív Lidl Plus OAuth bejelentkezés és a le nem járó `LIDL_REFRESH_TOKEN` mentése. |
+| `npm run sync` | A legutóbbi nyugták (2 oldal, ~20 nyugta) manuális szinkronizálása a Notionbe. |
+| `npm run backfill` | Teljes történeti ősfeltöltés: a fiók összes korábbi nyugtájának átvizsgálása és feltöltése. |
+| `npm run clean` | Átvizsgálja a Notion adatbázist és archiválja az azonos nyugta- és IAN-kóddal rendelkező duplikált sorokat. |
+| `npm run reset` | Törli (archiválja) az összes jelenlegi sort a Notion adatbázisban és tisztán újraszinkronizálja az utolsó 10 nyugtát. |
+| `npm run dev` | Helyi Trigger.dev v3 fejlesztői környezet indítása. |
+| `npm run deploy` | Élesítés a Trigger.dev felhőbe az automatikus heti időzítéssel. |
+| `npm run build` | TypeScript fordítás és típusellenőrzés. |
 
 ---
 
-## 🔧 Advanced Configuration
+## 🔧 Haladó Beállítások
 
-### Customizing Warranty Rules
-Warranty logic is centralized in `src/lib/product-helper.ts`. By default:
-- Products containing `PERFORMANCE`, `PERF`, `5 ÉV`, `5 ÉVES`, `5-YEAR`, or Parkside Performance product series codes (`PPK`, `PABSP`, `PSBAP`, `PPMA`, `PASSP`) receive a **5-year warranty**.
-- All other non-food articles receive a **3-year warranty**.
-- To adjust terms or add brand rules, edit `calculateWarranty()` in `src/lib/product-helper.ts`.
+### Egyedi Garanciaszabályok Testreszabása
+A garanciaszámítás logikája a `src/lib/product-helper.ts` fájlban található. Alapértelmezetten:
+- A `PERFORMANCE`, `PERF`, `5 ÉV`, `5 ÉVES` szövegeket, vagy Parkside Performance termékkódokat (`PPK`, `PABSP`, `PSBAP`, `PPMA`, `PASSP`) tartalmazó termékek **5 év garanciát** kapnak.
+- Minden más nem-élelmiszer tartós cikk automatikusan **3 év garanciát** kap.
+- A szabályok finomításához szerkeszd a `calculateWarranty()` függvényt a `src/lib/product-helper.ts` fájlban.
 
-### Headless Chromium in Production
-PDF rendering uses Puppeteer with `@trigger.dev/build/extensions/puppeteer` configured in `trigger.config.ts`. If running in Docker or restricted serverless environments, ensure:
+### Headless Chromium a felhőben
+A PDF renderelés Puppeteer-t használ, a `trigger.config.ts` fájlban beállított `@trigger.dev/build/extensions/puppeteer` kiegészítővel. Ha egyedi Docker konténerben futtatod, szükség esetén add meg:
 ```env
 PUPPETEER_EXECUTABLE_PATH="/usr/bin/chromium"
 ```
-is defined if custom browser binaries are required.
 
 ---
 
-## 🛡️ Privacy & Security
+## 🛡️ Adatvédelem és Biztonság
 
-- **Zero Hardcoded Secrets**: All authentication tokens, database IDs, and project refs are strictly loaded from environment variables.
-- **Local Artifacts Ignored**: Raw HTML receipts and generated PDFs stored in `./receipts` are ignored by `.gitignore` to prevent committing personal purchase histories.
-- **Direct S3 Upload**: Receipts are transferred directly from memory/local run to Notion's AWS S3 storage; no intermediate public hosting or unsecured buckets are used.
+- **Nincsenek beégetett titkok**: Minden hitelesítési token, adatbázis-azonosító és kulcs szigorúan környezeti változókból töltődik be.
+- **Gitignore védelem**: A letöltött bizonylati HTML fájlok és a helyben generált PDF-ek a `receipts/` mappában automatikusan figyelmen kívül vannak hagyva, így a személyes vásárlási adatok sosem kerülnek a nyilvános verziókövetésbe.
+- **Közvetlen S3 feltöltés**: A PDF nyugták a futtató gép memóriájából közvetlenül a Notion hivatalos felhőtárhelyére töltődnek fel, köztes harmadik fél bevonása nélkül.
 
 ---
 
-## 📄 License
+## 📄 Licenc
 
-This project is licensed under the [MIT License](LICENSE).
-All brand names (*Lidl, Parkside, Livarno, Silvercrest, Crivit, Ernesto*) belong to their respective owners.
+Ez a projekt a [MIT Licenc](LICENSE) feltételei szerint használható.
+Minden márkanév (*Lidl, Parkside, Livarno, Silvercrest, Crivit, Ernesto*) a bejegyzett tulajdonosaik tulajdonát képezi.

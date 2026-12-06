@@ -1,4 +1,4 @@
-import { Client } from "@notionhq/client";
+import { NotionSyncClient } from "../lib/notion-client.js";
 
 interface NotionPageRecord {
   id: string;
@@ -17,13 +17,15 @@ async function cleanDuplicates() {
     return;
   }
 
-  const notion = new Client({ auth: apiKey });
+  const notionClient = new NotionSyncClient({ apiKey, databaseId });
+  const notion = notionClient.notion;
   console.log("Scanning Notion database for duplicate rows...");
 
-  const db = (await notion.databases.retrieve({ database_id: databaseId })) as {
+  const dataSourceId = await notionClient.resolveDataSourceId();
+  const ds = (await notion.dataSources.retrieve({ data_source_id: dataSourceId })) as {
     properties?: Record<string, unknown>;
   };
-  const propertyKeys = Object.keys(db.properties || {});
+  const propertyKeys = Object.keys(ds.properties || {});
   const names = {
     receiptId: propertyKeys.includes("Receipt ID") ? "Receipt ID" : "Nyugta azonosító",
     ian: propertyKeys.includes("Article no. / IAN") ? "Article no. / IAN" : "Cikkszám / IAN",
@@ -31,15 +33,11 @@ async function cleanDuplicates() {
     line: propertyKeys.includes("Receipt line") ? "Receipt line" : "Nyugta sor",
   };
 
-  const queryClient = notion.databases as unknown as {
-    query: (params: unknown) => Promise<{ results: NotionPageRecord[] }>;
-  };
-
-  const res = await queryClient.query({
-    database_id: databaseId,
+  const res = await notion.dataSources.query({
+    data_source_id: dataSourceId,
   });
 
-  const pages = res.results;
+  const pages = res.results as unknown as NotionPageRecord[];
   console.log(`Total rows found: ${pages.length}`);
 
   const groups = new Map<string, NotionPageRecord[]>();
@@ -83,7 +81,7 @@ async function cleanDuplicates() {
         try {
           await notion.pages.update({
             page_id: dup.id,
-            archived: true,
+            in_trash: true,
           });
           totalDuplicatesArchived++;
           console.log(`  ✅ Archived ${dup.id}`);
