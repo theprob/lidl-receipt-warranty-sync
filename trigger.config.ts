@@ -3,6 +3,7 @@ import { puppeteer } from "@trigger.dev/build/extensions/puppeteer";
 
 export default defineConfig({
   project: process.env.TRIGGER_PROJECT_REF || "proj_your_project_id",
+  dirs: ["./src/trigger"],
   runtime: "node-26",
   logLevel: "log",
   machine: "medium-1x",
@@ -17,7 +18,6 @@ export default defineConfig({
       randomize: true,
     },
   },
-  dirs: ["./src/trigger"],
   build: {
     external: ["puppeteer"],
     extensions: [puppeteer()],

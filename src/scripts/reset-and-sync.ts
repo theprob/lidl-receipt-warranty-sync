@@ -1,16 +1,9 @@
 import fs from "fs";
 import path from "path";
-import { Client } from "@notionhq/client";
 import { LidlClient } from "../lib/lidl-client.js";
 import { NotionSyncClient } from "../lib/notion-client.js";
 import { generateReceiptPdf } from "../lib/pdf-generator.js";
 import { enhanceProductName, formatStoreName } from "../lib/product-helper.js";
-
-interface NotionQueryResult {
-  results: Array<{ id: string }>;
-  has_more: boolean;
-  next_cursor: string | null;
-}
 
 async function resetAndSync() {
   const refreshToken = process.env.LIDL_REFRESH_TOKEN;
@@ -23,7 +16,6 @@ async function resetAndSync() {
     return;
   }
 
-  const notion = new Client({ auth: notionApiKey });
   const lidlClient = new LidlClient({ refreshToken, cookie });
   const notionClient = new NotionSyncClient({
     apiKey: notionApiKey,
@@ -44,21 +36,19 @@ async function resetAndSync() {
   let startCursor: string | undefined = undefined;
   let totalArchived = 0;
 
-  const queryClient = notion.databases as unknown as {
-    query: (params: unknown) => Promise<NotionQueryResult>;
-  };
+  const dataSourceId = await notionClient.resolveDataSourceId();
 
   while (hasMore) {
-    const queryRes: NotionQueryResult = await queryClient.query({
-      database_id: notionDatabaseId,
+    const queryRes = await notionClient.notion.dataSources.query({
+      data_source_id: dataSourceId,
       start_cursor: startCursor,
     });
 
     for (const page of queryRes.results) {
       try {
-        await notion.pages.update({
+        await notionClient.notion.pages.update({
           page_id: page.id,
-          archived: true,
+          in_trash: true,
         });
         totalArchived++;
       } catch (e: unknown) {

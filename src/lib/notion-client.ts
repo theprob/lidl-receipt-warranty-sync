@@ -44,11 +44,6 @@ export interface CreateEntryOptions {
   pdfUrl?: string | null;
 }
 
-interface NotionUploadInitData {
-  id: string;
-  upload_url?: string;
-}
-
 interface NotionPagePropertyText {
   plain_text?: string;
 }
@@ -105,8 +100,8 @@ const SCHEMA_TEXTS = {
 
 export class NotionSyncClient {
   public notion: Client;
-  private apiKey: string;
   private databaseId: string;
+  private dataSourceId: string | null = null;
   private schemaVerified = false;
   private warrantyDurationType: "number" | "select" = "number";
   private lang: "hu" | "en" =
@@ -128,9 +123,32 @@ export class NotionSyncClient {
   }
 
   constructor(config: NotionSyncConfig) {
-    this.apiKey = config.apiKey;
-    this.notion = new Client({ auth: config.apiKey });
+    this.notion = new Client({
+      auth: config.apiKey,
+      notionVersion: "2026-03-11",
+    });
     this.databaseId = config.databaseId;
+  }
+
+  /**
+   * Resolves and caches the primary data_source_id for the configured database container.
+   */
+  async resolveDataSourceId(): Promise<string> {
+    if (this.dataSourceId) return this.dataSourceId;
+
+    const db = await this.notion.databases.retrieve({
+      database_id: this.databaseId,
+    });
+    const dataSources = "data_sources" in db ? db.data_sources : undefined;
+    const firstId = dataSources?.[0]?.id;
+    if (!firstId) {
+      throw new Error(
+        `No data source found on Notion database ${this.databaseId}`
+      );
+    }
+
+    this.dataSourceId = firstId;
+    return firstId;
   }
 
   /**
@@ -142,89 +160,26 @@ export class NotionSyncClient {
     contentType = "application/pdf"
   ): Promise<string | null> {
     try {
-      const initRes = await fetch("https://api.notion.com/v1/file_uploads", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Notion-Version": "2026-03-11",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          filename,
-          content_type: contentType,
-        }),
+      const fileUpload = await this.notion.fileUploads.create({
+        mode: "single_part",
+        filename,
+        content_type: contentType,
       });
 
-      let uploadData: NotionUploadInitData | null = null;
+      await this.notion.fileUploads.send({
+        file_upload_id: fileUpload.id,
+        file: {
+          filename,
+          data: new Blob([Buffer.from(fileBytes)], { type: contentType }),
+        },
+      });
 
-      if (!initRes.ok) {
-        const initRes2 = await fetch("https://api.notion.com/v1/file_uploads", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${this.apiKey}`,
-            "Notion-Version": "2022-06-28",
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            filename,
-            content_type: contentType,
-          }),
-        });
-
-        if (!initRes2.ok) {
-          const errText = await initRes2.text();
-          console.warn("Notion file upload initiation notice:", errText);
-          return null;
-        }
-
-        uploadData = (await initRes2.json()) as NotionUploadInitData;
-      } else {
-        uploadData = (await initRes.json()) as NotionUploadInitData;
-      }
-
-      if (!uploadData?.id) {
-        return null;
-      }
-
-      return await this.sendFileData(uploadData, fileBytes, filename, contentType);
+      return fileUpload.id;
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
       console.warn("Notion direct file upload warning:", message);
       return null;
     }
-  }
-
-  private async sendFileData(
-    uploadData: NotionUploadInitData,
-    fileBytes: Buffer | Uint8Array,
-    filename: string,
-    contentType: string
-  ): Promise<string | null> {
-    const uploadId = uploadData.id;
-
-    if (uploadData.upload_url) {
-      const formData = new FormData();
-      formData.append(
-        "file",
-        new Blob([Buffer.from(fileBytes)], { type: contentType }),
-        filename
-      );
-
-      const sendRes = await fetch(uploadData.upload_url, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Notion-Version": "2022-06-28",
-        },
-        body: formData,
-      });
-
-      if (sendRes.ok) {
-        return uploadId;
-      }
-    }
-
-    return uploadId;
   }
 
   /**
@@ -235,11 +190,12 @@ export class NotionSyncClient {
     if (this.schemaVerified) return;
 
     try {
-      const db = (await this.notion.databases.retrieve({
-        database_id: this.databaseId,
+      const dataSourceId = await this.resolveDataSourceId();
+      const ds = (await this.notion.dataSources.retrieve({
+        data_source_id: dataSourceId,
       })) as { properties?: Record<string, { type?: string; name?: string }> };
 
-      const existingProperties = db.properties || {};
+      const existingProperties = ds.properties || {};
       const propertiesToUpdate: Record<string, unknown> = {};
 
       if (!this.forceLang) {
@@ -386,10 +342,10 @@ export class NotionSyncClient {
           "Configuring Notion database columns:",
           Object.keys(propertiesToUpdate)
         );
-        await this.notion.databases.update({
-          database_id: this.databaseId,
+        await this.notion.dataSources.update({
+          data_source_id: dataSourceId,
           icon: { type: "emoji", emoji: "🛡️" },
-          properties: propertiesToUpdate as unknown as Parameters<typeof this.notion.databases.update>[0]["properties"],
+          properties: propertiesToUpdate as unknown as Parameters<typeof this.notion.dataSources.update>[0]["properties"],
         });
       }
 
@@ -416,12 +372,9 @@ export class NotionSyncClient {
     const rawIan = ian || "";
 
     try {
-      const queryClient = this.notion.databases as unknown as {
-        query: (params: unknown) => Promise<{ results: NotionPageRecord[] }>;
-      };
-
-      const response = await queryClient.query({
-        database_id: this.databaseId,
+      const dataSourceId = await this.resolveDataSourceId();
+      const response = await this.notion.dataSources.query({
+        data_source_id: dataSourceId,
         filter: {
           property: this.p("Nyugta azonosító"),
           rich_text: {
@@ -432,7 +385,7 @@ export class NotionSyncClient {
 
       const matches: NotionRowMatch[] = [];
 
-      for (const page of response.results) {
+      for (const page of response.results as unknown as NotionPageRecord[]) {
         const pageIan = (
           page.properties?.[this.p("Cikkszám / IAN")]?.rich_text?.[0]?.plain_text || ""
         ).replace(/^0+/, "");
@@ -624,9 +577,10 @@ export class NotionSyncClient {
     }
 
     // Keep page body completely clean (no children blocks)
+    const dataSourceId = await this.resolveDataSourceId();
     const pageEmoji = getProductEmoji(enhancedName, item.isReturn);
     const pageParams = {
-      parent: { database_id: this.databaseId },
+      parent: { data_source_id: dataSourceId },
       icon: { type: "emoji", emoji: pageEmoji } as Parameters<typeof this.notion.pages.create>[0]["icon"],
       properties: Object.fromEntries(Object.entries(properties).map(([k, v]) => [this.p(k), v])) as unknown as Parameters<typeof this.notion.pages.create>[0]["properties"],
     };
