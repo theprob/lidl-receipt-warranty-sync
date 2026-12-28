@@ -26,16 +26,16 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@trigger.dev/build": "4.9.9",
-    "trigger.dev": "^4.9.9",
+    "@trigger.dev/build": "4.9.10",
+    "trigger.dev": "^4.9.10",
     "@notionhq/client": "^5.35.2",
     "@pdf-lib/fontkit": "^1.1.1",
     "pdf-lib": "^1.17.1",
     "puppeteer": "^26.3.0"
   },
   "devDependencies": {
-    "@trigger.dev/build": "4.9.9",
-    "@trigger.dev/sdk": "4.9.9",
+    "@trigger.dev/build": "4.9.10",
+    "@trigger.dev/sdk": "4.9.10",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
